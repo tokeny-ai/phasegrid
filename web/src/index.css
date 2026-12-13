@@ -1,0 +1,129 @@
+@import "tailwindcss";
+@import "@tokeny/ui/v4.css";
+
+@layer base {
+  :root {
+    /* Tokeny 品牌色系 (Indigo-Violet Signature) */
+    --tk-brand: #4f46e5;
+    --tk-brand-vivid: #6355ff;
+    --tk-brand-hover: #4338ca;
+    --tk-brand-deep: #4f37d9;
+    --tk-brand-gradient: linear-gradient(135deg, #6355ff 0%, #4f46e5 55%, #7c3aed 100%);
+    --tk-brand-soft: rgba(79, 70, 229, 0.09);
+    --tk-brand-border: rgba(79, 70, 229, 0.24);
+
+    /* 亮色模式表面与文本 */
+    --tk-bg-canvas: #f8fafc;
+    --tk-bg-surface: #ffffff;
+    --tk-bg-elevated: #ffffff;
+    --tk-bg-muted: #f1f5f9;
+    --tk-border: #e2e8f0;
+    --tk-border-strong: #cbd5e1;
+    --tk-text: #0f172a;
+    --tk-text-secondary: #475569;
+    --tk-text-muted: #64748b;
+
+    /* 积分与状态语义色（保留甘特关键路径红、里程碑琥珀、正常翠绿） */
+    --tk-credits-bg: #fffbeb;
+    --tk-credits-border: #fde68a;
+    --tk-credits-text: #92400e;
+    --tk-credits-icon: #f59e0b;
+    --tk-success: #10b981;
+    --tk-warning: #f59e0b;
+    --tk-danger: #ef4444;
+    --tk-critical: #dc2626;
+    --tk-critical-soft: #fef2f2;
+
+    /* 几何尺寸、阴影与字体 */
+    --tk-topbar-h: 48px;
+    --tk-radius-sm: 8px;
+    --tk-radius-md: 12px;
+    --tk-radius-lg: 16px;
+    --tk-backdrop: rgba(15, 23, 42, 0.45);
+    --tk-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+    --tk-shadow-md: 0 8px 24px -4px rgba(15, 23, 42, 0.10);
+    --tk-shadow-lg: 0 20px 48px -8px rgba(15, 23, 42, 0.18);
+    --tk-font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", sans-serif;
+    --tk-font-mono: "JetBrains Mono", "Cascadia Code", ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+
+  .dark,
+  [data-theme="dark"] {
+    --tk-brand: #7c6cff;
+    --tk-brand-vivid: #7c6cff;
+    --tk-brand-hover: #6355ff;
+    --tk-brand-soft: rgba(124, 108, 255, 0.16);
+    --tk-brand-border: rgba(124, 108, 255, 0.34);
+
+    --tk-bg-canvas: #090b12;
+    --tk-bg-surface: #10131e;
+    --tk-bg-elevated: #171b29;
+    --tk-bg-muted: #1e2436;
+    --tk-border: rgba(255, 255, 255, 0.09);
+    --tk-border-strong: rgba(255, 255, 255, 0.16);
+    --tk-text: #f1f5f9;
+    --tk-text-secondary: #94a3b8;
+    --tk-text-muted: #64748b;
+
+    --tk-credits-bg: rgba(245, 158, 11, 0.12);
+    --tk-credits-border: rgba(245, 158, 11, 0.30);
+    --tk-credits-text: #fcd34d;
+    --tk-credits-icon: #fbbf24;
+    --tk-backdrop: rgba(4, 6, 12, 0.65);
+    --tk-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+    --tk-shadow-md: 0 12px 28px rgba(0, 0, 0, 0.45);
+    --tk-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body,
+  #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: var(--tk-font-sans);
+    color: var(--tk-text);
+    background-color: var(--tk-bg-canvas);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.phg-grid-backdrop {
+  background-color: var(--tk-bg-canvas);
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--tk-border) 58%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--tk-border) 58%, transparent) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+.tk-modal-backdrop {
+  background-color: var(--tk-backdrop);
+  backdrop-filter: blur(4px);
+}
+
+/* Crisp custom scrollbars wired to --tk-* tokens */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--tk-bg-canvas);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--tk-border-strong);
+  border-radius: 4px;
+  border: 2px solid var(--tk-bg-canvas);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--tk-text-muted);
+}

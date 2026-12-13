@@ -1,0 +1,21 @@
+services:
+  phasegrid:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    container_name: phasegrid
+    restart: unless-stopped
+    ports:
+      - "${PHG_PORT:-8092}:8092"
+    environment:
+      PHG_ADDR: "0.0.0.0:8092"
+      PHG_DATA_DIR: "/app/data"
+      PHG_DB_DRIVER: "${PHG_DB_DRIVER:-sqlite}"
+      PHG_DB_DSN: "${PHG_DB_DSN:-}"
+      PHG_PUBLIC_URL: "${PHG_PUBLIC_URL:-http://localhost:8092}"
+      PHG_DEMO: "${PHG_DEMO:-true}"
+    volumes:
+      - phasegrid_data:/app/data
+
+volumes:
+  phasegrid_data:

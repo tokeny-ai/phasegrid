@@ -1,0 +1,17 @@
+node_modules/
+web/node_modules/
+web/dist/
+bin/
+data/
+data-sso/
+tmp-*/
+.build/
+*.exe
+*.db
+*.db-wal
+*.db-shm
+.env
+.env.local
+.env.saas
+deploy/.env
+deploy/.env.saas

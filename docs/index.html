@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>序格 PhaseGrid — 纯 Go 单二进制关键路径项目管理、甲方脱敏门户与原生 MCP 引擎</title>
+  <meta name="description" content="序格 PhaseGrid：13.43 MiB 纯 Go 零依赖单二进制轻量项目管理工作台。内置整数半日槽 CPM 关键路径、中国法定调休日历、60FPS 双层 Canvas 甘特图、零 Chrome 矢量中文 PDF、甲方物理脱敏门户与原生 /mcp 协议。" />
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --subtle: #64748b;
+      --line: #e2e8f0;
+      --brand: #2563eb;
+      --brand-dark: #1d4ed8;
+      --crit: #dc2626;
+      --ok: #059669;
+      --radius: 16px;
+      --shadow: 0 18px 42px -14px rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+
+    /* Top Nav */
+    .nav {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 18px; letter-spacing: -0.02em; }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: #0f172a; color: #38bdf8;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 16px;
+    }
+    .nav-links { display: flex; align-items: center; gap: 22px; font-size: 14px; color: var(--muted); font-weight: 500; }
+    .nav-links a:hover { color: var(--brand); }
+    .btn {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 9px 18px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      border: 1px solid transparent; cursor: pointer; transition: all 0.16s ease;
+    }
+    .btn-primary { background: var(--ink); color: #fff; }
+    .btn-primary:hover { background: #1e293b; transform: translateY(-1px); }
+    .btn-outline { background: #fff; border-color: var(--line); color: var(--ink); }
+    .btn-outline:hover { border-color: #cbd5e1; background: #f1f5f9; }
+
+    /* Hero */
+    .hero { padding: 68px 0 42px; text-align: center; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+      border-radius: 999px; padding: 5px 14px; font-size: 12px; font-weight: 700;
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(30px, 4.4vw, 50px);
+      line-height: 1.16; font-weight: 900; letter-spacing: -0.03em;
+      max-width: 940px; margin: 0 auto 18px;
+    }
+    .hero h1 span { color: var(--brand); }
+    .hero p {
+      font-size: 17px; color: var(--muted);
+      max-width: 780px; margin: 0 auto 28px;
+    }
+    .hero-actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 12px; margin-bottom: 40px; }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px; margin-bottom: 48px;
+    }
+    .kpi-card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: 14px; padding: 18px 16px; text-align: left;
+    }
+    .kpi-val { font-size: 24px; font-weight: 800; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .kpi-val em { font-style: normal; font-size: 13px; color: var(--brand); margin-left: 4px; }
+    .kpi-lbl { font-size: 12px; color: var(--subtle); margin-top: 4px; }
+
+    /* Interactive Screenshot Showcase */
+    .section { padding: 48px 0; }
+    .section-head { text-align: center; margin-bottom: 28px; }
+    .section-head h2 { font-size: 28px; font-weight: 800; letter-spacing: -0.02em; margin-bottom: 8px; }
+    .section-head p { color: var(--muted); font-size: 15px; }
+
+    .tabs {
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      margin-bottom: 20px;
+    }
+    .tab-btn {
+      padding: 8px 15px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      border: 1px solid var(--line); background: #fff; color: var(--muted);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .tab-btn.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+    .stage-frame {
+      background: #fff; border: 1px solid var(--line);
+      border-radius: var(--radius); padding: 12px; box-shadow: var(--shadow);
+    }
+    .stage-caption {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 6px 8px 12px; font-size: 13px; color: var(--muted);
+    }
+    .stage-img-wrap {
+      border-radius: 10px; overflow: hidden; border: 1px solid var(--line);
+      cursor: zoom-in; background: #f1f5f9;
+    }
+    .stage-img-wrap img { display: block; width: 100%; height: auto; }
+
+    /* Feature Grid */
+    .feat-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+      gap: 18px;
+    }
+    .feat-card {
+      background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 24px;
+    }
+    .feat-tag {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 6px; background: #f1f5f9; color: var(--brand-dark);
+      margin-bottom: 10px;
+    }
+    .feat-card h3 { font-size: 17px; font-weight: 800; margin-bottom: 8px; }
+    .feat-card p { font-size: 14px; color: var(--muted); }
+
+    /* Quickstart + MCP Split */
+    .code-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 20px;
+    }
+    .code-box {
+      background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 22px;
+      overflow-x: auto; position: relative;
+    }
+    .code-box h4 { color: #38bdf8; font-size: 13px; margin-bottom: 12px; letter-spacing: 0.02em; }
+    .code-box pre { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.65; }
+    .copy-btn {
+      position: absolute; top: 16px; right: 16px;
+      background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 7px; padding: 4px 10px; font-size: 12px; cursor: pointer;
+    }
+    .copy-btn:hover { background: rgba(255,255,255,0.2); }
+
+    /* License Table */
+    .tbl-wrap { background: #fff; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 13px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+    th { background: #f8fafc; font-weight: 700; color: var(--ink); }
+    tr:last-child td { border-bottom: none; }
+    .badge-yes { color: var(--ok); font-weight: 700; }
+    .badge-no { color: var(--crit); font-weight: 700; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--line); margin-top: 56px; padding: 32px 0;
+      text-align: center; font-size: 13px; color: var(--subtle);
+    }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(15, 23, 42, 0.88); align-items: center; justify-content: center;
+      padding: 24px; cursor: zoom-out;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 25px 60px rgba(0,0,0,0.5); }
+
+    @media (max-width: 768px) {
+      .nav-links { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="container nav-inner">
+      <a href="#" class="brand">
+        <span class="brand-mark">序</span>
+        <span>序格 PhaseGrid</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#showcase">实机视图预览</a>
+        <a href="#features">核心能力</a>
+        <a href="#quickstart">30 秒启动与 MCP</a>
+        <a href="#license">开源许可</a>
+      </nav>
+      <div style="display:flex;gap:8px;">
+        <a class="btn btn-outline" href="https://gitee.com/galaxy_sailing/phasegrid" target="_blank" rel="noopener">Gitee 仓库</a>
+        <a class="btn btn-primary" href="https://github.com/velanave/phasegrid" target="_blank" rel="noopener">GitHub Star</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div class="pill">Tokeny AI 生产力矩阵 · 纯 Go 零依赖单二进制 v1.1.0</div>
+      <h1>把关键路径甘特图、一页纸路线图与<span>甲方物理脱敏门户</span>装进 13.43 MiB</h1>
+      <p>
+        告别数 GB 臃肿研发套件与手填容易错位的 Excel 甘特表。内置中国国务院法定调休补班日历、2,000 任务 0.29ms 整数 CPM 求解器、零 Headless Chrome 中文矢量 PDF 直出与原生 Streamable HTTP <code>/mcp</code> 智能体引擎。
+      </p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#quickstart">立即部署自托管单文件</a>
+        <a class="btn btn-outline" href="#showcase">浏览 6 大实机高清截图</a>
+      </div>
+
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-val">13.43<em>MiB</em></div>
+          <div class="kpi-lbl">CGO_ENABLED=0 全栈单二进制体积</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">16.11<em>MiB</em></div>
+          <div class="kpi-lbl">独立进程空载常驻内存 (OS RSS)</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0.29<em>ms</em></div>
+          <div class="kpi-lbl">2,000 任务 + 3,000 边 CPM 关键路径求解</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">61.2<em>KB</em></div>
+          <div class="kpi-lbl">零 Chrome 纯 Go 动态字形子集矢量 PDF</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">34.8<em>KB</em></div>
+          <div class="kpi-lbl">2,000 任务列式快照 Gzip 极省带宽载荷</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-val">0<em>BUSY</em></div>
+          <div class="kpi-lbl">50 并发 WebSocket 协同写锁零冲突</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="showcase" class="section">
+      <div class="section-head">
+        <h2>四大同源排期视图 + AI 副驾驶 + 甲方物理脱敏门户</h2>
+        <p>全部截图均采集自本地 <code>1440×900</code> 真实运行实例，点击画面可全屏放大检视细节</p>
+      </div>
+
+      <div class="tabs" id="shotTabs">
+        <button class="tab-btn active" data-idx="0">1. CPM 关键路径甘特图</button>
+        <button class="tab-btn" data-idx="1">2. 一页纸里程碑路线图</button>
+        <button class="tab-btn" data-idx="2">3. 敏捷看板与负载热力条</button>
+        <button class="tab-btn" data-idx="3">4. 12 套本土行业样板市场</button>
+        <button class="tab-btn" data-idx="4">5. Tokeny AI 排期副驾驶</button>
+        <button class="tab-btn" data-idx="5">6. 甲方物理脱敏只读门户</button>
+      </div>
+
+      <div class="stage-frame">
+        <div class="stage-caption">
+          <strong id="shotTitle">60FPS 双层 Canvas 关键路径甘特图工作台（红线零浮动高亮 + 计划基线虚影对照）</strong>
+          <span>点击图片放大预览 · 1440 × 900 HD</span>
+        </div>
+        <div class="stage-img-wrap" id="shotOpenLightbox">
+          <img id="shotImg" src="./images/01-gantt-workbench.png" alt="序格 PhaseGrid 实机截图" />
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="section">
+      <div class="section-head">
+        <h2>专为低频高价值排期协同打造的六大工程底座</h2>
+        <p>极低公有云带宽消耗、零二进制附件膨胀、开箱即用的中国团队实战体验</p>
+      </div>
+
+      <div class="feat-grid">
+        <div class="feat-card">
+          <span class="feat-tag">CPM Engine · 0.5d 精度</span>
+          <h3>2N 拆点整数半日槽关键路径与中国调休日历</h3>
+          <p>支持 5 层 WBS 自动包络汇总、FS/SS/FF/SF 四类依赖与正负延迟，内置中国国务院法定节假日及周末调休补班位图，毫秒级标红零浮动关键任务。</p>
+        </div>
+        <div class="feat-card">
+          <span class="feat-tag">Dual-Canvas · 60FPS</span>
+          <h3>四视图单真源内存秒切与计划基线虚影</h3>
+          <p>交互甘特图、WBS 结构树表、一页纸高管里程碑路线图与敏捷负载看板共享同一份整数槽位状态，一键冻结多版本基线并直观呈现延期漂移。</p>
+        </div>
+        <div class="feat-card">
+          <span class="feat-tag">Zero Leakage · SEC-08</span>
+          <h3>甲方免登录物理脱敏只读进度门户</h3>
+          <p>独立 SQL 物理白名单查询（绝不读取内部备注、阻塞隐私、外链与成员邮箱），支持访问口令保护与 HMAC 角色匿名化（如“研发工程师-0DA7”）。</p>
+        </div>
+        <div class="feat-card">
+          <span class="feat-tag">Zero Headless Chrome</span>
+          <h3>纯 Go 动态字形子集矢量中文 PDF 引擎</h3>
+          <p>彻底抛弃 400MB Headless Chrome，在纯 Go 内存动态提取当页汉字 TrueType 矢量轮廓，9.5ms 直出 61KB 印刷级 A3/A4 横向甘特图与一页纸周报。</p>
+        </div>
+        <div class="feat-card">
+          <span class="feat-tag">Ultra-Low Bandwidth</span>
+          <h3>列式字典压缩快照 + 48 Bytes 二进制协同帧</h3>
+          <p>零图片视频存储负担；2,000 任务完整快照 Gzip 仅 34.84 KB，多人拖拽瞬态预览帧定长 48 字节，5 Mbps 入门云主机即可轻松承载海量活跃项目。</p>
+        </div>
+        <div class="feat-card">
+          <span class="feat-tag">Native MCP · Dry-Run Gate</span>
+          <h3>原生 /mcp 协议与 L2 人类确认安全门禁</h3>
+          <p>零外部密钥即可运行 8 维确定性排期风险体检；支持 Claude / Cursor / Tokeny 直连 <code>/mcp</code>，所有 AI 排期变更强制经过内存 Dry-Run 与人类浏览器核销。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="quickstart" class="section">
+      <div class="section-head">
+        <h2>30 秒本地自托管启动 & 一键接入 MCP 智能体</h2>
+        <p>无需安装 GCC、无需外部数据库、无需 Chromium</p>
+      </div>
+
+      <div class="code-grid">
+        <div class="code-box">
+          <h4>1. 纯 Go 单二进制编译与启动</h4>
+          <button class="copy-btn" data-copy="git clone https://github.com/velanave/phasegrid.git&#10;cd phasegrid&#10;CGO_ENABLED=0 go build -trimpath -ldflags=&quot;-s -w&quot; -o phasegrid ./cmd/phasegrid&#10;./phasegrid --addr 127.0.0.1:8092 --data-dir ./data --mode local --demo=true">复制命令</button>
+          <pre>git clone https://github.com/velanave/phasegrid.git
+cd phasegrid
+
+# 静态编译 13.43 MiB 单文件
+CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" \
+  -o phasegrid ./cmd/phasegrid
+
+# 启动并预置 3 个本土行业演示项目
+./phasegrid --addr 127.0.0.1:8092 --data-dir ./data</pre>
+        </div>
+
+        <div class="code-box">
+          <h4>2. Streamable HTTP /mcp 客户端接入配置</h4>
+          <button class="copy-btn" data-copy="{&#10;  &quot;mcpServers&quot;: {&#10;    &quot;phasegrid&quot;: {&#10;      &quot;type&quot;: &quot;streamable-http&quot;,&#10;      &quot;url&quot;: &quot;http://127.0.0.1:8092/mcp&quot;,&#10;      &quot;headers&quot;: {&#10;        &quot;Authorization&quot;: &quot;Bearer phg_key_your_scoped_key&quot;&#10;      }&#10;    }&#10;  }&#10;}">复制配置</button>
+          <pre>{
+  "mcpServers": {
+    "phasegrid": {
+      "type": "streamable-http",
+      "url": "http://127.0.0.1:8092/mcp",
+      "headers": {
+        "Authorization": "Bearer phg_key_your_scoped_key"
+      }
+    }
+  }
+}</pre>
+        </div>
+      </div>
+    </section>
+
+    <section id="license" class="section">
+      <div class="section-head">
+        <h2>清晰透明的开源边界（Apache-2.0 with No-SaaS Condition）</h2>
+        <p>企业内网自用与政企私有化交付 100% 免费，严禁未经授权包装为公共/商业多租户 SaaS</p>
+      </div>
+
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>使用场景</th>
+              <th>授权状态</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>个人开发者、研发/咨询/交付团队在自有服务器或内网部署自用（不限席位与项目数）</td>
+              <td class="badge-yes">✓ 完全免费允许</td>
+            </tr>
+            <tr>
+              <td>系统集成商为特定政企终端客户定制开发并私有化部署于该客户独占服务器</td>
+              <td class="badge-yes">✓ 完全免费允许</td>
+            </tr>
+            <tr>
+              <td>在企业内部接入 Tokeny、Claude、Cursor 或内部自建大模型网关进行排期辅助</td>
+              <td class="badge-yes">✓ 完全免费允许</td>
+            </tr>
+            <tr>
+              <td>向第三方公众或多租户提供托管 SaaS / 云服务、OEM 贴牌售卖或抹除对外门户合规署名</td>
+              <td class="badge-no">✕ 严格禁止（需获官方商业授权）</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p><strong>序格 PhaseGrid</strong> · Powered by <a href="https://tokeny.ai" target="_blank" rel="noopener noreferrer" style="color:var(--brand);font-weight:700;">Tokeny AI 生产力矩阵</a>（绘界 DiagramForge · 墨格 InkGrid · 序格 PhaseGrid）</p>
+      <p style="margin-top:6px;">Licensed under Apache-2.0 with Additional Commercial SaaS Restrictions · Zero External CDN Tracking</p>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox">
+    <img id="lightboxImg" src="./images/01-gantt-workbench.png" alt="全屏高清预览" />
+  </div>
+
+  <script>
+    (function () {
+      var shots = [
+        { src: "./images/01-gantt-workbench.png", title: "60FPS 双层 Canvas 关键路径甘特图工作台（红线零浮动高亮 + 计划基线虚影对照 + 法定调休日历）" },
+        { src: "./images/02-wbs-and-roadmap.png", title: "一页纸里程碑决策路线图（目标日期 vs CPM 预测达成偏差 + 全周期阶段泳道）" },
+        { src: "./images/03-kanban-workload.png", title: "敏捷状态看板 + 团队成员半日槽并行负载热力条（自动标红 200% 撞期过载槽位）" },
+        { src: "./images/04-template-market.png", title: "12 套中国本土行业标准项目排期样板市场（覆盖等保三级、政企交付、AI SaaS、新品战役）" },
+        { src: "./images/05-ai-copilot-mcp.png", title: "Tokeny AI 排期副驾驶（零 Key 确定性拆解 + L2 Dry-Run 虚线沙箱预览 + 人类确认核销门禁）" },
+        { src: "./images/06-client-portal.png", title: "甲方免登录物理脱敏只读进度门户（零内部备注泄露 + HMAC 角色匿名化 + Tokeny 品牌引流闭环）" }
+      ];
+      var imgEl = document.getElementById("shotImg");
+      var titleEl = document.getElementById("shotTitle");
+      var lb = document.getElementById("lightbox");
+      var lbImg = document.getElementById("lightboxImg");
+      var btns = document.querySelectorAll("#shotTabs .tab-btn");
+
+      btns.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var idx = parseInt(btn.getAttribute("data-idx"), 10) || 0;
+          btns.forEach(function (b) { b.classList.remove("active"); });
+          btn.classList.add("active");
+          imgEl.src = shots[idx].src;
+          lbImg.src = shots[idx].src;
+          titleEl.textContent = shots[idx].title;
+        });
+      });
+
+      document.getElementById("shotOpenLightbox").addEventListener("click", function () {
+        lbImg.src = imgEl.src;
+        lb.classList.add("open");
+      });
+      lb.addEventListener("click", function () { lb.classList.remove("open"); });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") lb.classList.remove("open");
+      });
+
+      document.querySelectorAll(".copy-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var txt = btn.getAttribute("data-copy") || "";
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(txt);
+            var orig = btn.textContent;
+            btn.textContent = "已复制 ✓";
+            setTimeout(function () { btn.textContent = orig; }, 1600);
+          }
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
