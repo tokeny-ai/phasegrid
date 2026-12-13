@@ -336,7 +336,7 @@ export const ApprovalCenterPage: React.FC<WorkspaceSidebarPageProps> = ({ worksp
             className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-3 text-xs font-semibold text-white hover:bg-indigo-700"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>+ 发起审批 / 计划变更申请</span>
+            <span>发起审批 / 计划变更申请</span>
           </button>
         )}
       </div>

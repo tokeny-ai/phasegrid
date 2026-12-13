@@ -320,6 +320,7 @@ func (s *Server) registerRoutes() {
 	// 8. Governance, Quota, Audit Chain & Hot Backup
 	s.mux.HandleFunc("GET /api/v1/governance/quota", s.requireAuth("", s.handleGetQuota))
 	s.mux.HandleFunc("GET /api/v1/governance/audit-logs", s.requireAuth("", s.handleListAuditLogs))
+	s.mux.HandleFunc("GET /api/v1/governance/audit-logs/export.csv", s.requireAuth("", s.handleExportAuditLogsCSV))
 	s.mux.HandleFunc("POST /api/v1/governance/audit-logs/verify", s.requireAuth("", s.handleVerifyAuditChain))
 	s.mux.HandleFunc("POST /api/v1/governance/backup", s.requireAuth("", s.handleCreateBackup))
 
@@ -2123,6 +2124,61 @@ func (s *Server) handleListAuditLogs(w http.ResponseWriter, r *http.Request, rc 
 		return
 	}
 	errs.WriteSuccess(w, r, http.StatusOK, res)
+}
+
+func sanitizeAuditCSVCell(raw string) string {
+	s := strings.ReplaceAll(strings.ReplaceAll(raw, "\r", " "), "\n", " ")
+	if s != "" {
+		switch s[0] {
+		case '=', '+', '-', '@', '\t', '\r':
+			s = "'" + s
+		}
+	}
+	if strings.ContainsAny(s, `,"`) {
+		s = `"` + strings.ReplaceAll(s, `"`, `""`) + `"`
+	}
+	return s
+}
+
+func (s *Server) handleExportAuditLogsCSV(w http.ResponseWriter, r *http.Request, rc reqctx.RequestContext) {
+	if err := s.deps.Governance.RequireTenantAdminOrOwner(r.Context(), rc); err != nil {
+		errs.WriteError(w, r, err)
+		return
+	}
+	lookback, _ := s.deps.Governance.Quota.AuditLookbackDays(r.Context(), rc.TenantID)
+	q := r.URL.Query()
+	res, err := s.deps.Governance.Audit.QueryAuditLogs(r.Context(), rc.TenantID, lookback, governance.AuditQueryParams{
+		Limit:   100,
+		Action:  q.Get("action"),
+		ActorID: q.Get("actorId"),
+	})
+	if err != nil {
+		errs.WriteError(w, r, err)
+		return
+	}
+	var buf strings.Builder
+	buf.WriteString("\xEF\xBB\xBF")
+	buf.WriteString("序号,时间,事件,风险等级,操作者,主体类型,目标类型,目标ID,链哈希\n")
+	for _, item := range res.Items {
+		ts := time.UnixMilli(item.CreatedAtMs).UTC().Format(time.RFC3339)
+		buf.WriteString(strings.Join([]string{
+			strconv.FormatInt(item.SeqNo, 10),
+			sanitizeAuditCSVCell(ts),
+			sanitizeAuditCSVCell(item.Action),
+			sanitizeAuditCSVCell(item.RiskLevel),
+			sanitizeAuditCSVCell(item.ActorID),
+			sanitizeAuditCSVCell(item.PrincipalType),
+			sanitizeAuditCSVCell(item.TargetType),
+			sanitizeAuditCSVCell(item.TargetID),
+			sanitizeAuditCSVCell(item.EntryHash),
+		}, ","))
+		buf.WriteByte('\n')
+	}
+	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
+	w.Header().Set("Content-Disposition", `attachment; filename="phasegrid-audit-logs.csv"`)
+	w.Header().Set("Cache-Control", "no-store")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write([]byte(buf.String()))
 }
 
 func (s *Server) handleVerifyAuditChain(w http.ResponseWriter, r *http.Request, rc reqctx.RequestContext) {

@@ -529,7 +529,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     <div
       ref={scrollRootRef}
       data-testid="landing-page"
-      className="h-screen w-screen overflow-x-hidden overflow-y-auto scroll-smooth bg-[#f8fafc] text-slate-900 select-text"
+      className="h-screen w-screen overflow-x-hidden overflow-y-auto scroll-smooth bg-canvas text-fg select-text"
     >
       {/* ── 1. Unified 64px Locked Tokeny SaaS Top Header (.tk-lp-header) ── */}
       <header className="tk-lp-header" data-testid="landing-header">
@@ -608,7 +608,7 @@ export const LandingPage: React.FC<LandingPageProps> = ({
       {/* ── 2. Commercial Split Hero & 4-View Enterprise Project Stage ─────── */}
       <section
         id="showcase"
-        className="relative overflow-hidden border-b border-slate-200/80 bg-gradient-to-b from-white via-white to-[#f8fafc]"
+        className="relative overflow-hidden border-b border-line bg-gradient-to-b from-surface via-surface to-canvas"
       >
         <div
           aria-hidden="true"

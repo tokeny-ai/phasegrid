@@ -85,7 +85,7 @@ export interface WorkspacePageProps {
   onEnterSandboxDetail: () => void;
   onOpenNewProject: () => void;
   onOpenAuth: (mode?: 'login' | 'register') => void;
-  onOpenSettings: (tab: 'project' | 'team', projectId?: string) => void;
+  onOpenSettings: (tab: 'team' | 'apikeys' | 'audit' | 'quota' | 'project', projectId?: string) => void;
   onOpenMcp: () => void;
   onUseTemplate: (tpl: IndustryTemplateMeta) => Promise<void>;
   onLogout: () => void;

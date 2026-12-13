@@ -49,7 +49,7 @@ export const App: React.FC = () => {
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [settingsModalState, setSettingsModalState] = useState<{
     open: boolean;
-    tab: 'project' | 'team';
+    tab: 'team' | 'apikeys' | 'audit' | 'quota' | 'project';
   }>({ open: false, tab: 'team' });
   const [ssoError, setSsoError] = useState<string | null>(() => {
     const url = new URL(window.location.href);
@@ -217,7 +217,7 @@ export const App: React.FC = () => {
   }, []);
 
   const handleOpenSettingsFromWorkspace = useCallback(
-    async (tab: 'project' | 'team', projectId?: string) => {
+    async (tab: 'team' | 'apikeys' | 'audit' | 'quota' | 'project', projectId?: string) => {
       if (projectId && projectId !== projectStore.getState().projectMeta.id) {
         await projectStore.selectProject(projectId);
       }
@@ -353,7 +353,7 @@ export const App: React.FC = () => {
           onOpenSettings={(tab, projectId) =>
             void handleOpenSettingsFromWorkspace(tab, projectId)
           }
-          onOpenMcp={() => setMcpModalOpen(true)}
+          onOpenMcp={() => void handleOpenSettingsFromWorkspace('apikeys')}
           onUseTemplate={handleUseTemplate}
           onLogout={handleLogout}
         />

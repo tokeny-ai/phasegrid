@@ -17,6 +17,7 @@ import {
   slotToIsoDate,
 } from '../../calendar/bitsetCalendar';
 import { useEscapeLayer } from '../../shared/escapeStack';
+import { ProSlider } from '@tokeny/ui';
 import { SelectDropdown } from '../../shared/SelectDropdown';
 import { toSafeExternalHref } from '../../shared/security';
 import { projectStore } from '../../store/projectStore';
@@ -256,34 +257,15 @@ export const ProgressCellPopover: React.FC<{
       onClose={onClose}
     >
       <div className="space-y-3">
-        <div className="flex items-center gap-2">
-          <input
-            type="range"
-            min={0}
-            max={100}
-            step={5}
-            value={pct}
-            onChange={(e) => setPct(Number(e.target.value))}
-            className="h-1.5 flex-1 cursor-pointer accent-blue-600"
-          />
-          <div className="flex items-center rounded-lg border border-slate-200 bg-white px-2 py-1">
-            <input
-              type="number"
-              min={0}
-              max={100}
-              value={pct}
-              onChange={(e) => setPct(Math.max(0, Math.min(100, Number(e.target.value) || 0)))}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  void commitPct(pct);
-                }
-              }}
-              className="w-10 text-right font-mono text-xs font-semibold text-slate-800 outline-none"
-            />
-            <span className="ml-0.5 text-[11px] text-slate-400">%</span>
-          </div>
-        </div>
+        <ProSlider
+          label="完成进度"
+          min={0}
+          max={100}
+          step={5}
+          unit="%"
+          value={pct}
+          onChange={(v) => setPct(v)}
+        />
 
         <div className="flex items-center justify-between gap-1">
           {[0, 25, 50, 75, 100].map((v) => (

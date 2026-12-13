@@ -55,6 +55,7 @@ export interface BaseRenderInput {
   selectedTaskId: string | null;
   highlightCriticalOnly: boolean;
   showBaselineGhost: boolean;
+  isDark?: boolean;
 }
 
 export interface OverlayRenderInput {
@@ -159,14 +160,17 @@ function drawSummaryBracketBar(
   y: number,
   w: number,
   progressPct: number,
-  isCritical: boolean
+  isCritical: boolean,
+  isDark: boolean
 ): void {
   // A slim bracket: it groups children without competing with them for attention.
   const barW = Math.max(8, w);
   const barH = 5;
   const earDrop = 4;
-  const mainFill = isCritical ? '#B91C1C' : '#475569';
-  const progFill = isCritical ? '#FCA5A5' : '#7DD3FC';
+  const mainFill = isCritical
+    ? isDark ? '#F87171' : '#B91C1C'
+    : isDark ? '#94A3B8' : '#475569';
+  const progFill = isCritical ? '#FCA5A5' : '#38BDF8';
 
   ctx.beginPath();
   ctx.moveTo(x, y + barH + earDrop);
@@ -260,8 +264,9 @@ export function renderBaseGanttLayer(
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.clearRect(0, 0, viewport.width, viewport.height);
 
-  // Crisp light canvas backdrop
-  ctx.fillStyle = '#FFFFFF';
+  const isDark = Boolean(input.isDark);
+  // Dual-theme canvas backdrop
+  ctx.fillStyle = isDark ? '#0F1320' : '#FFFFFF';
   ctx.fillRect(0, 0, viewport.width, viewport.height);
 
   const selectedRowIdx = input.selectedTaskId
@@ -282,20 +287,20 @@ export function renderBaseGanttLayer(
   if (viewport.zoomScale === 'day') {
     const dayW = viewport.pxPerHalfDay * 2;
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.7)';
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.11)' : 'rgba(226, 232, 240, 0.7)';
     ctx.lineWidth = crispLineW;
 
     for (let dayIdx = startDay; dayIdx <= endDay; dayIdx++) {
       const rawX = dayIdx * 2 * viewport.pxPerHalfDay - viewport.scrollLeft;
       const cls = calendar.classifyDay(dayIdx);
       if (cls.kind === 'holiday_off') {
-        ctx.fillStyle = 'rgba(244, 63, 94, 0.055)';
+        ctx.fillStyle = isDark ? 'rgba(244, 63, 94, 0.09)' : 'rgba(244, 63, 94, 0.055)';
         ctx.fillRect(rawX, GANTT_HEADER_HEIGHT, dayW, bodyHeight);
       } else if (cls.kind === 'weekend_off') {
-        ctx.fillStyle = 'rgba(148, 163, 184, 0.085)';
+        ctx.fillStyle = isDark ? 'rgba(148, 163, 184, 0.06)' : 'rgba(148, 163, 184, 0.085)';
         ctx.fillRect(rawX, GANTT_HEADER_HEIGHT, dayW, bodyHeight);
       } else if (cls.kind === 'makeup_work') {
-        ctx.fillStyle = 'rgba(245, 158, 11, 0.05)';
+        ctx.fillStyle = isDark ? 'rgba(245, 158, 11, 0.08)' : 'rgba(245, 158, 11, 0.05)';
         ctx.fillRect(rawX, GANTT_HEADER_HEIGHT, dayW, bodyHeight);
       }
       const gx = snapCrisp(rawX, dpr);
@@ -306,7 +311,7 @@ export function renderBaseGanttLayer(
   } else {
     // Week / Month / Quarter macro view: zero daily stripes to eliminate Moiré patterns!
     ctx.beginPath();
-    ctx.strokeStyle = 'rgba(226, 232, 240, 0.85)';
+    ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.14)' : 'rgba(226, 232, 240, 0.85)';
     ctx.lineWidth = crispLineW;
     for (let dayIdx = startDay; dayIdx <= endDay; dayIdx++) {
       const civil = dayIdxToCivil(dayIdx);
@@ -331,12 +336,12 @@ export function renderBaseGanttLayer(
   // 2. Selected row highlight & horizontal crisp grid lines
   if (selectedRowIdx >= cull.firstRow && selectedRowIdx <= cull.lastRow) {
     const selY = GANTT_HEADER_HEIGHT + selectedRowIdx * GANTT_ROW_HEIGHT - viewport.scrollTop;
-    ctx.fillStyle = 'rgba(37, 99, 235, 0.045)';
+    ctx.fillStyle = isDark ? 'rgba(124, 108, 255, 0.12)' : 'rgba(37, 99, 235, 0.045)';
     ctx.fillRect(0, selY, viewport.width, GANTT_ROW_HEIGHT);
   }
 
   ctx.beginPath();
-  ctx.strokeStyle = 'rgba(226, 232, 240, 0.8)';
+  ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.1)' : 'rgba(226, 232, 240, 0.8)';
   ctx.lineWidth = crispLineW;
   for (let r = cull.firstRow; r <= cull.lastRow; r++) {
     const ly = snapCrisp(
@@ -354,7 +359,7 @@ export function renderBaseGanttLayer(
 
   if (cull.normalEdgeIndices.length > 0) {
     ctx.globalAlpha = input.highlightCriticalOnly ? 0.16 : 0.85;
-    ctx.strokeStyle = '#94A3B8';
+    ctx.strokeStyle = isDark ? '#64748B' : '#94A3B8';
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     const tips: Array<{ tipX: number; tipY: number; prevX: number; prevY: number }> = [];
@@ -371,13 +376,13 @@ export function renderBaseGanttLayer(
     }
     ctx.stroke();
     for (const t of tips) {
-      drawArrowhead(ctx, t.tipX, t.tipY, t.prevX, t.prevY, '#94A3B8');
+      drawArrowhead(ctx, t.tipX, t.tipY, t.prevX, t.prevY, isDark ? '#64748B' : '#94A3B8');
     }
   }
 
   if (cull.criticalEdgeIndices.length > 0) {
     ctx.globalAlpha = 1.0;
-    ctx.strokeStyle = '#DC2626';
+    ctx.strokeStyle = isDark ? '#F87171' : '#DC2626';
     ctx.lineWidth = 1.65;
     ctx.beginPath();
     const tips: Array<{ tipX: number; tipY: number; prevX: number; prevY: number }> = [];
@@ -394,7 +399,7 @@ export function renderBaseGanttLayer(
     }
     ctx.stroke();
     for (const t of tips) {
-      drawArrowhead(ctx, t.tipX, t.tipY, t.prevX, t.prevY, '#DC2626');
+      drawArrowhead(ctx, t.tipX, t.tipY, t.prevX, t.prevY, isDark ? '#F87171' : '#DC2626');
     }
   }
   ctx.restore();
@@ -440,9 +445,11 @@ export function renderBaseGanttLayer(
 
     if (task.isSummary) {
       const sumW = Math.max(10, rawW);
-      drawSummaryBracketBar(ctx, x1, centerY - 4, sumW, task.progressPct, isCrit);
+      drawSummaryBracketBar(ctx, x1, centerY - 4, sumW, task.progressPct, isCrit, isDark);
       ctx.font = FONT_SMALL;
-      ctx.fillStyle = isCrit ? '#991B1B' : '#334155';
+      ctx.fillStyle = isCrit
+        ? isDark ? '#FCA5A5' : '#991B1B'
+        : isDark ? '#CBD5E1' : '#334155';
       ctx.fillText(
         `${truncateCanvasLabelBinarySearch(task.title, 180)} · ${task.progressPct}%`,
         x1 + sumW + 8,
@@ -460,7 +467,7 @@ export function renderBaseGanttLayer(
         isDone ? '#047857' : isCrit ? '#B45309' : '#1D4ED8'
       );
       ctx.font = FONT_LABEL;
-      ctx.fillStyle = '#0F172A';
+      ctx.fillStyle = isDark ? '#F1F5F9' : '#0F172A';
       ctx.fillText(
         truncateCanvasLabelBinarySearch(task.title, 220),
         x1 + GANTT_MILESTONE_RADIUS + 6,
@@ -472,21 +479,21 @@ export function renderBaseGanttLayer(
       const barY = rowY + GANTT_BAR_TOP;
       const barH = GANTT_BAR_HEIGHT;
 
-      let trackBg = '#EEF2FF';
-      let progFill = '#6366F1';
-      let borderCol = '#818CF8';
+      let trackBg = isDark ? '#1E2448' : '#EEF2FF';
+      let progFill = isDark ? '#818CF8' : '#6366F1';
+      let borderCol = isDark ? '#6366F1' : '#818CF8';
       if (task.status === 'done') {
-        trackBg = '#ECFDF5';
+        trackBg = isDark ? '#113027' : '#ECFDF5';
         progFill = '#10B981';
-        borderCol = '#34D399';
+        borderCol = isDark ? '#10B981' : '#34D399';
       } else if (task.status === 'blocked') {
-        trackBg = '#FFFBEB';
+        trackBg = isDark ? '#352611' : '#FFFBEB';
         progFill = '#F59E0B';
-        borderCol = '#FBBF24';
+        borderCol = isDark ? '#F59E0B' : '#FBBF24';
       } else if (isCrit) {
-        trackBg = '#FEF2F2';
+        trackBg = isDark ? '#3A1922' : '#FEF2F2';
         progFill = '#EF4444';
-        borderCol = '#F87171';
+        borderCol = isDark ? '#F87171' : '#F87171';
       }
 
       drawRoundedRectPath(ctx, x1, barY, barW, barH, BAR_RADIUS);
@@ -525,12 +532,12 @@ export function renderBaseGanttLayer(
       if (barW >= 68) {
         const truncated = truncateCanvasLabelBinarySearch(task.title, barW - (isCrit ? 16 : 14));
         if (truncated) {
-          ctx.fillStyle = '#0F172A';
+          ctx.fillStyle = isDark ? '#F8FAFC' : '#0F172A';
           ctx.fillText(truncated, x1 + (isCrit ? 10 : 8), textY);
         }
       } else {
         const outside = truncateCanvasLabelBinarySearch(task.title, 180);
-        ctx.fillStyle = '#334155';
+        ctx.fillStyle = isDark ? '#CBD5E1' : '#334155';
         ctx.fillText(outside, x1 + barW + 8, textY);
         contentRight = x1 + barW + 8 + ctx.measureText(outside).width;
       }
@@ -551,7 +558,15 @@ export function renderBaseGanttLayer(
         const slipHalfDays = eSlot - bslEntry.endSlot;
         if (slipHalfDays > 0) {
           const slipText = `+${(slipHalfDays / 2).toFixed(slipHalfDays % 2 === 0 ? 0 : 1)}d`;
-          contentRight = drawBadge(ctx, Math.max(contentRight, bx1 + bw) + 6, centerY, slipText, '#FFF1F2', '#FECDD3', '#E11D48');
+          contentRight = drawBadge(
+            ctx,
+            Math.max(contentRight, bx1 + bw) + 6,
+            centerY,
+            slipText,
+            isDark ? 'rgba(244,63,94,0.22)' : '#FFF1F2',
+            isDark ? 'rgba(251,113,133,0.45)' : '#FECDD3',
+            isDark ? '#FDA4AF' : '#E11D48'
+          );
         }
       }
 
@@ -581,9 +596,15 @@ export function renderBaseGanttLayer(
               Math.max(contentRight, ax1 + aw) + 6,
               centerY,
               varText,
-              diffHD > 0 ? '#FFF1F2' : '#ECFDF5',
-              diffHD > 0 ? '#FECDD3' : '#A7F3D0',
-              diffHD > 0 ? '#E11D48' : '#047857'
+              diffHD > 0
+                ? isDark ? 'rgba(244,63,94,0.22)' : '#FFF1F2'
+                : isDark ? 'rgba(16,185,129,0.22)' : '#ECFDF5',
+              diffHD > 0
+                ? isDark ? 'rgba(251,113,133,0.45)' : '#FECDD3'
+                : isDark ? 'rgba(52,211,153,0.45)' : '#A7F3D0',
+              diffHD > 0
+                ? isDark ? '#FDA4AF' : '#E11D48'
+                : isDark ? '#6EE7B7' : '#047857'
             );
           }
         }
@@ -612,7 +633,7 @@ export function renderBaseGanttLayer(
   ctx.restore(); // End body clip
 
   // 6. Crisp 48px Dual-Tier Timeline Header + Statutory Holiday '休'/'班' Badges + Milestone Diamonds
-  drawTimelineHeader(ctx, calendar, input.milestones, input.todaySlot, viewport, dpr);
+  drawTimelineHeader(ctx, calendar, input.milestones, input.todaySlot, viewport, dpr, isDark);
 }
 
 function drawTimelineHeader(
@@ -621,15 +642,16 @@ function drawTimelineHeader(
   milestones: MilestoneEntity[],
   todaySlot: number,
   viewport: GanttViewportSpec,
-  dpr: number
+  dpr: number,
+  isDark: boolean
 ): void {
-  ctx.fillStyle = '#F8FAFC';
+  ctx.fillStyle = isDark ? '#141929' : '#F8FAFC';
   ctx.fillRect(0, 0, viewport.width, GANTT_HEADER_HEIGHT);
 
   const midLineY = snapCrisp(24, dpr);
   const bottomLineY = snapCrisp(GANTT_HEADER_HEIGHT - 0.5, dpr);
 
-  ctx.strokeStyle = '#E2E8F0';
+  ctx.strokeStyle = isDark ? 'rgba(148, 163, 184, 0.16)' : '#E2E8F0';
   ctx.lineWidth = 1 / dpr;
   ctx.beginPath();
   ctx.moveTo(0, midLineY);
@@ -660,7 +682,7 @@ function drawTimelineHeader(
       if (drawX >= lastTopLabelRightX + 12) {
         lastTopGroupKey = groupKey;
         ctx.font = FONT_HEADER;
-        ctx.fillStyle = '#0F172A';
+        ctx.fillStyle = isDark ? '#E2E8F0' : '#0F172A';
         ctx.fillText(groupKey, drawX, 16);
         lastTopLabelRightX = drawX + 68;
       }
@@ -672,10 +694,10 @@ function drawTimelineHeader(
       ctx.font = FONT_SMALL;
       ctx.fillStyle =
         cls.kind === 'holiday_off'
-          ? '#E11D48'
+          ? isDark ? '#FDA4AF' : '#E11D48'
           : cls.kind === 'weekend_off'
-          ? '#94A3B8'
-          : '#334155';
+          ? isDark ? '#64748B' : '#94A3B8'
+          : isDark ? '#CBD5E1' : '#334155';
       ctx.fillText(`${String(civil.day).padStart(2, '0')} ${cls.weekdayCn}`, x + 4, 39);
 
       // Statutory '休' or makeup '班' crisp micro-badge!
@@ -684,19 +706,23 @@ function drawTimelineHeader(
         const bx = x + dayW - 14;
         const by = 28;
         drawRoundedRectPath(ctx, bx, by, 12, 12, 3);
-        ctx.fillStyle = isOff ? '#FFE4E6' : '#FEF3C7';
+        ctx.fillStyle = isOff
+          ? isDark ? 'rgba(244,63,94,0.28)' : '#FFE4E6'
+          : isDark ? 'rgba(245,158,11,0.28)' : '#FEF3C7';
         ctx.fill();
         ctx.font = "700 9px 'PingFang SC', 'Microsoft YaHei UI', sans-serif";
-        ctx.fillStyle = isOff ? '#BE123C' : '#B45309';
+        ctx.fillStyle = isOff
+          ? isDark ? '#FDA4AF' : '#BE123C'
+          : isDark ? '#FCD34D' : '#B45309';
         ctx.fillText(isOff ? '休' : '班', bx + 1.5, by + 9.5);
       }
     } else if (viewport.zoomScale === 'week' && civil.weekday === 1) {
       ctx.font = FONT_SMALL;
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = isDark ? '#94A3B8' : '#475569';
       ctx.fillText(`${String(civil.month).padStart(2, '0')}/${String(civil.day).padStart(2, '0')} 周一`, x + 4, 39);
     } else if (viewport.zoomScale === 'month' && civil.day === 1) {
       ctx.font = FONT_SMALL;
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = isDark ? '#94A3B8' : '#475569';
       ctx.fillText(`${civil.month}月`, x + 4, 39);
     } else if (
       viewport.zoomScale === 'quarter' &&
@@ -704,7 +730,7 @@ function drawTimelineHeader(
       (civil.month === 1 || civil.month === 4 || civil.month === 7 || civil.month === 10)
     ) {
       ctx.font = FONT_SMALL;
-      ctx.fillStyle = '#475569';
+      ctx.fillStyle = isDark ? '#94A3B8' : '#475569';
       ctx.fillText(`Q${Math.floor((civil.month - 1) / 3) + 1}`, x + 4, 39);
     }
   }

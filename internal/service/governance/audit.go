@@ -531,9 +531,9 @@ func (s *AuditService) QueryAuditLogs(ctx context.Context, tenantID string, look
 		query += ` AND created_at_ms <= ?`
 		args = append(args, p.ToMs)
 	}
-	if p.Action != "" {
-		query += ` AND action = ?`
-		args = append(args, p.Action)
+	if act := strings.TrimSpace(p.Action); act != "" {
+		query += ` AND LOWER(action) LIKE ?`
+		args = append(args, "%"+strings.ToLower(act)+"%")
 	}
 	if p.ActorID != "" {
 		query += ` AND actor_id = ?`

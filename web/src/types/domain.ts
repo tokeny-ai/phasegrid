@@ -147,6 +147,12 @@ export interface WorkspaceSummaryItem {
   myRole?: 'owner' | 'admin' | 'member' | 'viewer';
   memberCount: number;
   projectCount: number;
+  watermark?: {
+    enabled: boolean;
+    text: string;
+    opacity: number;
+    angle: number;
+  };
   createdAtMs?: number;
   updatedAtMs?: number;
   linked?: boolean;

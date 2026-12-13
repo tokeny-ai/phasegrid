@@ -1055,7 +1055,7 @@ export const CopilotPanel: React.FC<CopilotPanelProps> = (props) => {
                 type="submit"
                 disabled={composerDisabled || (!prompt.trim() && attachments.length === 0)}
                 title="发送 (Enter)"
-                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tk-brand)] text-white transition-all hover:bg-[var(--tk-brand-hover)] disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+                className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full bg-[var(--tk-brand)] text-white transition-all hover:bg-[var(--tk-brand-hover)] disabled:cursor-not-allowed disabled:bg-muted disabled:text-fg-dim"
               >
                 <ArrowUp className="h-3.5 w-3.5 stroke-[2.5]" />
               </button>

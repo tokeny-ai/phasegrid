@@ -364,6 +364,15 @@ function normalizeWorkspaceSummary(raw: Record<string, unknown>): WorkspaceSumma
     myRole: role,
     memberCount: Number(raw.memberCount ?? (isPersonal ? 1 : 1)),
     projectCount: Number(raw.projectCount ?? 0),
+    watermark:
+      raw.watermark && typeof raw.watermark === 'object'
+        ? {
+            enabled: Boolean((raw.watermark as Record<string, unknown>).enabled),
+            text: String((raw.watermark as Record<string, unknown>).text || 'Tokeny 序格内部受控'),
+            opacity: Number((raw.watermark as Record<string, unknown>).opacity ?? 14),
+            angle: Number((raw.watermark as Record<string, unknown>).angle ?? -24),
+          }
+        : undefined,
     createdAtMs: raw.createdAtMs ? Number(raw.createdAtMs) : undefined,
     updatedAtMs: raw.updatedAtMs ? Number(raw.updatedAtMs) : undefined,
     linked: Boolean(raw.linked),
@@ -4568,7 +4577,11 @@ export class NormalizedProjectStoreController {
 
   async updateWorkspaceInfo(
     workspaceId: string,
-    patch: { name?: string; description?: string }
+    patch: {
+      name?: string;
+      description?: string;
+      watermark?: { enabled: boolean; text: string; opacity: number; angle: number };
+    }
   ): Promise<boolean> {
     if (this.state.runtimeMode !== 'online') {
       this.sandboxWorkspaces = this.sandboxWorkspaces.map((w) =>
@@ -4578,6 +4591,7 @@ export class NormalizedProjectStoreController {
               name: patch.name !== undefined ? patch.name.trim() || w.name : w.name,
               description:
                 patch.description !== undefined ? patch.description.trim() : w.description,
+              watermark: patch.watermark !== undefined ? patch.watermark : w.watermark,
             }
           : w
       );

@@ -40,6 +40,7 @@ import {
   type ZoomScale,
 } from '../../types/domain';
 import { renderBaseGanttLayer, renderOverlayGanttLayer } from './ganttRenderer';
+import { usePhaseGridTheme } from '../../shared/theme';
 import {
   GANTT_BAR_CENTER_Y,
   GANTT_BAR_HEIGHT,
@@ -201,6 +202,8 @@ export const CanvasGanttView: React.FC<CanvasGanttViewProps> = ({
   } | null>(null);
 
   // Redraw both canvases synchronously without waiting for React state commits on scroll!
+  const { isDark } = usePhaseGridTheme();
+
   const drawCanvasesNow = useCallback(() => {
     const baseCanvas = baseCanvasRef.current;
     const overlayCanvas = overlayCanvasRef.current;
@@ -227,6 +230,7 @@ export const CanvasGanttView: React.FC<CanvasGanttViewProps> = ({
       selectedTaskId,
       highlightCriticalOnly,
       showBaselineGhost,
+      isDark,
     });
 
     renderOverlayGanttLayer(overlayCanvas, {
@@ -259,6 +263,7 @@ export const CanvasGanttView: React.FC<CanvasGanttViewProps> = ({
     selectedTaskId,
     highlightCriticalOnly,
     showBaselineGhost,
+    isDark,
     canWrite,
     hoveredTaskId,
     hoveredEdgeId,

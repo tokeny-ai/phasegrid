@@ -52,24 +52,68 @@ var (
 	}
 )
 
+// WorkspaceWatermarkSettings describes space-level export/portal watermark settings stored in settings_json.
+type WorkspaceWatermarkSettings struct {
+	Enabled bool   `json:"enabled"`
+	Text    string `json:"text"`
+	Opacity int    `json:"opacity"`
+	Angle   int    `json:"angle"`
+}
+
+func defaultWorkspaceWatermark() WorkspaceWatermarkSettings {
+	return WorkspaceWatermarkSettings{
+		Enabled: false,
+		Text:    "Tokeny 序格内部受控",
+		Opacity: 14,
+		Angle:   -24,
+	}
+}
+
+func decodeWorkspaceWatermark(settingsMap map[string]any) WorkspaceWatermarkSettings {
+	out := defaultWorkspaceWatermark()
+	raw, ok := settingsMap["watermark"]
+	if !ok || raw == nil {
+		return out
+	}
+	b, err := json.Marshal(raw)
+	if err != nil {
+		return out
+	}
+	var parsed WorkspaceWatermarkSettings
+	if json.Unmarshal(b, &parsed) == nil {
+		out.Enabled = parsed.Enabled
+		if strings.TrimSpace(parsed.Text) != "" {
+			out.Text = strings.TrimSpace(parsed.Text)
+		}
+		if parsed.Opacity >= 4 && parsed.Opacity <= 45 {
+			out.Opacity = parsed.Opacity
+		}
+		if parsed.Angle >= -60 && parsed.Angle <= 60 {
+			out.Angle = parsed.Angle
+		}
+	}
+	return out
+}
+
 // WorkspaceSummaryDTO describes a personal or team workspace with membership and project counts.
 type WorkspaceSummaryDTO struct {
-	ID           string `json:"id"`
-	TenantID     string `json:"tenantId"`
-	Name         string `json:"name"`
-	Slug         string `json:"slug"`
-	Description  string `json:"description"`
-	IsDefault    bool   `json:"isDefault"`
-	IsPersonal   bool   `json:"isPersonal"`
-	Status       string `json:"status"`
-	Role         string `json:"role"`
-	MyRole       string `json:"myRole"`
-	MemberCount  int    `json:"memberCount"`
-	ProjectCount int    `json:"projectCount"`
-	CreatedAtMs  int64  `json:"createdAtMs"`
-	UpdatedAtMs  int64  `json:"updatedAtMs"`
-	Linked       bool   `json:"linked,omitempty"`
-	LinkedHome   bool   `json:"linkedHome,omitempty"`
+	ID           string                     `json:"id"`
+	TenantID     string                     `json:"tenantId"`
+	Name         string                     `json:"name"`
+	Slug         string                     `json:"slug"`
+	Description  string                     `json:"description"`
+	IsDefault    bool                       `json:"isDefault"`
+	IsPersonal   bool                       `json:"isPersonal"`
+	Status       string                     `json:"status"`
+	Role         string                     `json:"role"`
+	MyRole       string                     `json:"myRole"`
+	MemberCount  int                        `json:"memberCount"`
+	ProjectCount int                        `json:"projectCount"`
+	Watermark    WorkspaceWatermarkSettings `json:"watermark"`
+	CreatedAtMs  int64                      `json:"createdAtMs"`
+	UpdatedAtMs  int64                      `json:"updatedAtMs"`
+	Linked       bool                       `json:"linked,omitempty"`
+	LinkedHome   bool                       `json:"linkedHome,omitempty"`
 }
 
 type CreateWorkspaceInput struct {
@@ -79,8 +123,9 @@ type CreateWorkspaceInput struct {
 }
 
 type UpdateWorkspaceInput struct {
-	Name        *string `json:"name"`
-	Description *string `json:"description"`
+	Name        *string                     `json:"name"`
+	Description *string                     `json:"description"`
+	Watermark   *WorkspaceWatermarkSettings `json:"watermark"`
 }
 
 type UserSearchItem struct {
@@ -350,6 +395,7 @@ func (s *Service) ListWorkspaces(ctx context.Context, rc reqctx.RequestContext) 
 		item.IsDefault = isDef == 1
 		item.IsPersonal = IsPersonalWorkspace(item.Slug, settingsJSON)
 		item.MyRole = item.Role
+		item.Watermark = decodeWorkspaceWatermark(parseWorkspaceSettingsMap(settingsJSON))
 		list = append(list, item)
 		wsIDs = append(wsIDs, item.ID)
 	}
@@ -539,7 +585,8 @@ func (s *Service) UpdateWorkspace(ctx context.Context, rc reqctx.RequestContext,
 			rc.TenantID, workspaceID).Scan(&curName, &curDesc, &slug, &settingsJSON); err != nil {
 			return errs.New("PHG_AUTH_NOT_FOUND", http.StatusNotFound, "WORKSPACE_NOT_FOUND", "工作空间不存在")
 		}
-		if IsPersonalWorkspace(slug, settingsJSON) {
+		isPersonal := IsPersonalWorkspace(slug, settingsJSON)
+		if isPersonal && (in.Name != nil || in.Description != nil) {
 			return errPersonalWorkspacePrivate()
 		}
 		nextName := curName
@@ -558,15 +605,41 @@ func (s *Service) UpdateWorkspace(ctx context.Context, rc reqctx.RequestContext,
 			}
 			nextDesc = d
 		}
-		if _, err := tx.ExecContext(txCtx, `UPDATE phg_workspaces SET name = ?, description = ?, updated_at_ms = ? WHERE tenant_id = ? AND id = ?`,
-			nextName, nextDesc, now, rc.TenantID, workspaceID); err != nil {
+		nextSettingsJSON := settingsJSON
+		auditAction := "workspace.update"
+		if in.Watermark != nil {
+			wm := defaultWorkspaceWatermark()
+			wm.Enabled = in.Watermark.Enabled
+			if t := strings.TrimSpace(in.Watermark.Text); t != "" {
+				if utf8.RuneCountInString(t) > 64 {
+					t = string([]rune(t)[:64])
+				}
+				wm.Text = t
+			}
+			if in.Watermark.Opacity >= 4 && in.Watermark.Opacity <= 45 {
+				wm.Opacity = in.Watermark.Opacity
+			}
+			if in.Watermark.Angle >= -60 && in.Watermark.Angle <= 60 {
+				wm.Angle = in.Watermark.Angle
+			}
+			sm := parseWorkspaceSettingsMap(settingsJSON)
+			sm["watermark"] = wm
+			if encoded, mErr := json.Marshal(sm); mErr == nil {
+				nextSettingsJSON = string(encoded)
+			}
+			if in.Name == nil && in.Description == nil {
+				auditAction = "workspace.watermark_update"
+			}
+		}
+		if _, err := tx.ExecContext(txCtx, `UPDATE phg_workspaces SET name = ?, description = ?, settings_json = ?, updated_at_ms = ? WHERE tenant_id = ? AND id = ?`,
+			nextName, nextDesc, nextSettingsJSON, now, rc.TenantID, workspaceID); err != nil {
 			return err
 		}
 		_, aErr := s.audit.AppendInTx(txCtx, tx, ext.AuditEntry{
 			TenantID:      rc.TenantID,
 			ActorID:       rc.ActorID,
 			PrincipalType: rc.PrincipalType,
-			Action:        "workspace.update",
+			Action:        auditAction,
 			RiskLevel:     "L1",
 			TargetType:    "workspace",
 			TargetID:      workspaceID,

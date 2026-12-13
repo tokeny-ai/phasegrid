@@ -1,24 +1,36 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
+  Button,
+  Dialog,
+} from '@tokeny/ui';
+import {
   AlertOctagon,
   Archive,
   ArrowRightLeft,
   CheckCircle2,
   Copy,
   ExternalLink,
+  FileSearch,
   Flag,
   FolderKanban,
+  KeyRound,
   Link2,
   Lock,
   LogOut,
   Pause,
   Play,
   Plus,
+  RefreshCw,
   Shield,
   Trash2,
   Users,
   X,
 } from 'lucide-react';
+import {
+  ApiMcpKeysTab,
+  AuditLogsTab,
+  QuotaWatermarkTab,
+} from '../components/team/WorkspaceGovernanceTabs';
 import {
   isoDateToEndOfWorkingDaySlot,
   slotToIsoDate,
@@ -47,9 +59,11 @@ import {
 // ============================================================================
 // 1. Project Settings & Workspace Team Permissions Modal
 // ============================================================================
+export type SpaceSettingsTab = 'team' | 'apikeys' | 'audit' | 'quota' | 'project';
+
 export const ProjectTeamSettingsModal: React.FC<{
   open: boolean;
-  initialTab?: 'project' | 'team';
+  initialTab?: SpaceSettingsTab;
   onClose: () => void;
 }> = ({ open, initialTab = 'team', onClose }) => {
   useEscapeLayer(open, onClose, 40);
@@ -67,7 +81,7 @@ export const ProjectTeamSettingsModal: React.FC<{
   const isProjectReadOnly = useProjectStore((s) => s.isProjectReadOnly);
   const runtimeMode = useProjectStore((s) => s.runtimeMode);
 
-  const [tab, setTab] = useState<'project' | 'team'>(initialTab);
+  const [tab, setTab] = useState<SpaceSettingsTab>(initialTab);
   const [name, setName] = useState(projectMeta.name);
   const [code, setCode] = useState(projectMeta.code);
   const [description, setDescription] = useState(projectMeta.description ?? '');
@@ -242,91 +256,82 @@ export const ProjectTeamSettingsModal: React.FC<{
   const curStatusMeta = PROJECT_STATUS_META[projectMeta.status] ?? PROJECT_STATUS_META.active;
   const providerName = authConfig.providerName || 'Tokeny';
 
+  const navTabs: Array<{ id: SpaceSettingsTab; label: string; icon: React.ReactNode }> = [
+    {
+      id: 'team',
+      label: workspaceIsPersonal ? '个人空间' : '成员管理',
+      icon: workspaceIsPersonal ? <Lock className="h-3.5 w-3.5" /> : <Users className="h-3.5 w-3.5" />,
+    },
+    { id: 'apikeys', label: 'API / MCP 密钥', icon: <KeyRound className="h-3.5 w-3.5" /> },
+    { id: 'audit', label: '操作审计日志', icon: <FileSearch className="h-3.5 w-3.5" /> },
+    { id: 'quota', label: '空间配额与水印', icon: <Lock className="h-3.5 w-3.5" /> },
+    ...(hasActiveProject
+      ? [{ id: 'project' as const, label: '项目设置', icon: <FolderKanban className="h-3.5 w-3.5" /> }]
+      : []),
+  ];
+
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        data-testid="team-settings-modal"
-        className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <span
-              className={`flex h-7 w-7 items-center justify-center rounded-lg text-white ${
-                workspaceIsPersonal ? 'bg-indigo-600' : 'bg-emerald-600'
-              }`}
-            >
-              {workspaceIsPersonal ? (
-                <Lock className="h-3.5 w-3.5" />
-              ) : (
-                <Users className="h-4 w-4" />
-              )}
-            </span>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                {workspaceIsPersonal ? '个人空间设置与项目管理' : '团队空间成员与项目管理'}
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                当前空间：{workspaceName || (workspaceIsPersonal ? '个人空间' : '团队空间')}
-                {hasActiveProject ? ` · 项目：${projectMeta.name} (${projectMeta.code})` : ''}
-                {!authConfig.ssoEnabled && !authConfig.saasMode
-                  ? ` · ${runtimeMode === 'online' ? '在线空间' : '本地沙盒'}`
-                  : ''}
-              </p>
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="xl"
+      title={
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-brand-soft text-brand">
+            <Shield className="h-4 w-4" />
+          </span>
+          <div>
+            <div className="text-sm font-bold text-fg">
+              {workspaceIsPersonal ? '个人空间与设置' : '团队成员与空间设置'}
+            </div>
+            <div className="text-[11px] font-normal text-fg-muted">
+              当前空间：{workspaceName || (workspaceIsPersonal ? '个人空间' : '团队空间')}
+              {hasActiveProject ? ` · 项目：${projectMeta.name} (${projectMeta.code})` : ''}
             </div>
           </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
         </div>
-
-        {/* Tab Bar */}
-        <div className="flex items-center gap-2 border-b border-slate-200 bg-white px-5 pt-2.5">
-          <button
-            type="button"
-            data-testid="settings-tab-team"
-            onClick={() => setTab('team')}
-            className={`inline-flex cursor-pointer items-center gap-1.5 border-b-2 px-3 pb-2.5 text-xs font-bold transition ${
-              tab === 'team'
-                ? 'border-indigo-600 text-indigo-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            {workspaceIsPersonal ? (
-              <Lock className="h-3.5 w-3.5" />
-            ) : (
-              <Users className="h-3.5 w-3.5" />
-            )}
-            {workspaceIsPersonal
-              ? '个人空间与团队协作'
-              : `团队空间与成员 (${members.length})`}
-          </button>
-          <button
-            type="button"
-            data-testid="settings-tab-project"
-            onClick={() => setTab('project')}
-            className={`inline-flex cursor-pointer items-center gap-1.5 border-b-2 px-3 pb-2.5 text-xs font-bold transition ${
-              tab === 'project'
-                ? 'border-indigo-600 text-indigo-700'
-                : 'border-transparent text-slate-500 hover:text-slate-800'
-            }`}
-          >
-            <FolderKanban className="h-3.5 w-3.5" />
-            项目信息、迁移与归档
-          </button>
+      }
+      className="max-w-4xl"
+    >
+      <div data-testid="team-settings-modal" className="flex flex-col gap-4 text-xs">
+        {/* Unified Pill Tabs (1:1 aligned with DiagramForge & InkGrid) */}
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border border-line bg-subtle/70 p-1">
+          {navTabs.map((t) => {
+            const active = tab === t.id;
+            return (
+              <button
+                key={t.id}
+                type="button"
+                data-testid={`settings-tab-${t.id}`}
+                onClick={() => setTab(t.id)}
+                className={`inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                  active
+                    ? 'bg-surface text-fg shadow-xs ring-1 ring-line'
+                    : 'text-fg-secondary hover:text-fg'
+                }`}
+              >
+                {t.icon}
+                <span>{t.label}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Body */}
-        <div className="flex-1 space-y-5 overflow-y-auto p-5 text-xs">
-          {tab === 'team' ? (
+        <div className="max-h-[65vh] space-y-5 overflow-y-auto pr-1">
+          {tab === 'apikeys' ? (
+            <ApiMcpKeysTab workspaceId={workspaceId} canManage={canManageProject} />
+          ) : tab === 'audit' ? (
+            <AuditLogsTab />
+          ) : tab === 'quota' ? (
+            <QuotaWatermarkTab
+              workspaceId={workspaceId}
+              projectId={hasActiveProject ? projectMeta.id : undefined}
+              canManage={canManageProject}
+            />
+          ) : tab === 'team' ? (
             workspaceIsPersonal ? (
               /* ── Personal Space Private Notice (1:1 绘界 paradigm) ── */
               <div
@@ -475,9 +480,23 @@ export const ProjectTeamSettingsModal: React.FC<{
 
               {/* Member Directory */}
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-semibold text-slate-500">
-                  <span>工作空间成员名单</span>
-                  {loadingMembers && <span className="text-indigo-600">同步中...</span>}
+                <div className="flex items-center justify-between text-[11px] font-semibold text-fg-muted">
+                  <span>团队组成员 ({members.length})</span>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    loading={loadingMembers}
+                    onClick={() => {
+                      setLoadingMembers(true);
+                      void projectStore.fetchWorkspaceMembers().then((list) => {
+                        setMembers(list);
+                        setLoadingMembers(false);
+                      });
+                    }}
+                  >
+                    <RefreshCw className="h-3 w-3" />
+                    刷新
+                  </Button>
                 </div>
 
                 <div className="divide-y divide-slate-100 rounded-xl border border-slate-200 bg-white">
@@ -919,7 +938,7 @@ export const ProjectTeamSettingsModal: React.FC<{
         onCancel={() => setConfirmTeamAction(null)}
         onConfirm={handleConfirmTeamAction}
       />
-    </div>
+    </Dialog>
   );
 };
 

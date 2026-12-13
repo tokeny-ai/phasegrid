@@ -745,7 +745,7 @@
   min-height: 28px;
   max-height: 28px;
   padding: 0 12px;
-  background: #ffffff;
+  background: var(--tk-bg-surface);
   border-top: 1px solid var(--tk-border);
   display: flex;
   align-items: center;
@@ -771,7 +771,7 @@
   min-width: 380px;
   max-width: 380px;
   height: 100%;
-  background: #ffffff;
+  background: var(--tk-bg-surface);
   border-left: 1px solid var(--tk-border);
   display: flex;
   flex-direction: column;
@@ -789,7 +789,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: #ffffff;
+  background: var(--tk-bg-surface);
   flex-shrink: 0;
 }
 
@@ -846,7 +846,7 @@
   padding: 0 8px;
   border-radius: 6px;
   border: 1px solid var(--tk-border);
-  background: #ffffff;
+  background: var(--tk-bg-surface);
   font-size: 11px;
   font-weight: 500;
   color: var(--tk-text);
@@ -884,7 +884,7 @@
 .tk-ai-input-wrap {
   padding: 12px;
   border-top: 1px solid var(--tk-border);
-  background: #ffffff;
+  background: var(--tk-bg-surface);
   flex-shrink: 0;
 }
 
@@ -897,9 +897,9 @@
 }
 
 .tk-ai-inputbox:focus-within {
-  background: #ffffff;
+  background: var(--tk-bg-elevated);
   border-color: var(--tk-brand);
-  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.10);
+  box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.14);
 }
 
 .tk-ai-textarea {

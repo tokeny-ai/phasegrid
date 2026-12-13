@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { formatEndSlotInclusive, formatSlotShort } from '../calendar/bitsetCalendar';
 import { TaskDetailModuleSections } from '../modules/slots';
+import { ProSlider } from '@tokeny/ui';
 import { useEscapeLayer } from '../shared/escapeStack';
 import { SelectDropdown } from '../shared/SelectDropdown';
 import { toSafeExternalHref } from '../shared/security';
@@ -532,32 +533,27 @@ export const TaskDetailDrawer: React.FC = () => {
           </div>
 
           {/* Completion % */}
-          <div>
-            <div className="mb-1 flex items-center justify-between text-[11px]">
-              <span className="text-slate-600">完成百分比</span>
-              <span className="font-semibold text-indigo-700 tabular-nums">
-                {progDraft}%
-              </span>
-            </div>
-            <input
-              type="range"
+          <div
+            onPointerUp={() => {
+              if (progDraft !== task.progressPct) {
+                void projectStore.updateTaskFields(task.id, { progressPct: progDraft });
+              }
+            }}
+            onKeyUp={() => {
+              if (progDraft !== task.progressPct) {
+                void projectStore.updateTaskFields(task.id, { progressPct: progDraft });
+              }
+            }}
+          >
+            <ProSlider
+              label="完成百分比"
               min={0}
               max={100}
               step={5}
+              unit="%"
               disabled={!canWrite || task.isSummary}
               value={progDraft}
-              onChange={(e) => setProgDraft(Number(e.target.value))}
-              onPointerUp={() => {
-                if (progDraft !== task.progressPct) {
-                  void projectStore.updateTaskFields(task.id, { progressPct: progDraft });
-                }
-              }}
-              onKeyUp={() => {
-                if (progDraft !== task.progressPct) {
-                  void projectStore.updateTaskFields(task.id, { progressPct: progDraft });
-                }
-              }}
-              className="w-full accent-indigo-600"
+              onChange={(v) => setProgDraft(v)}
             />
           </div>
         </div>

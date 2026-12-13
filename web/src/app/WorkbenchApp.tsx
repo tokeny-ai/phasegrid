@@ -499,7 +499,9 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
                 cancelTitleEdit();
               }
             }}
-            className={`tk-doc-title-input min-w-0 flex-1 truncate ${isCompactViewport ? '!max-w-[140px] !min-w-[60px]' : ''}`}
+            className={`tk-doc-title-input min-w-0 flex-1 truncate ${
+              isCompactViewport ? '!max-w-[140px] !min-w-[60px]' : '!max-w-[148px] 2xl:!max-w-[220px]'
+            }`}
             title={projectMeta.name}
           />
           <span
@@ -549,13 +551,13 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
             </button>
           </div>
 
-          <nav aria-label="项目视图切换" className="tk-seg-group">
+          <nav aria-label="项目视图切换" className="tk-seg-group max-w-[44vw] overflow-x-auto">
             {viewTabs.map((tab) => (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => navigateProjectView(tab.id)}
-                className={`tk-seg-btn ${activeView === tab.id ? 'active' : ''}`}
+                className={`tk-seg-btn !px-2 xl:!px-2.5 ${activeView === tab.id ? 'active' : ''}`}
               >
                 {tab.label}
               </button>

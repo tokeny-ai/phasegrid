@@ -10,7 +10,7 @@ importers:
     dependencies:
       '@tokeny/ui':
         specifier: github:tokeny-ai/tokeny-ui
-        version: https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/d61edd77b0dd93d08d8a640a4c5081b22d8c05bc(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        version: https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/5c99f9393769a6fd15d5875938bbaac1472bd442(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       lucide-react:
         specifier: ^0.475.0
         version: 0.475.0(react@19.3.1)
@@ -542,8 +542,8 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
-  '@tokeny/ui@https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/d61edd77b0dd93d08d8a640a4c5081b22d8c05bc':
-    resolution: {gitHosted: true, integrity: sha512-ml6kehsVFYWBfQ6DUgMhNnD2tFQFB+yAEad5b89XKK0uWtnCWKXFG5SHTcbteX9Mc45Kmyoqeb8Ybj50mihw1w==, tarball: https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/d61edd77b0dd93d08d8a640a4c5081b22d8c05bc}
+  '@tokeny/ui@https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/5c99f9393769a6fd15d5875938bbaac1472bd442':
+    resolution: {gitHosted: true, integrity: sha512-9zpzwXjzdnGdytXiSpp9BMwYVBxMKtsRcMTrwAsrQOMyfyXUCLGOX6Ru/OEQjxmbPR+OWOsIuta7Cj0iUKIOaQ==, tarball: https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/5c99f9393769a6fd15d5875938bbaac1472bd442}
     version: 1.0.0
     peerDependencies:
       react: '>=18.2.0'
@@ -1386,7 +1386,7 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 6.4.6(jiti@2.7.0)(lightningcss@1.33.0)
 
-  '@tokeny/ui@https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/d61edd77b0dd93d08d8a640a4c5081b22d8c05bc(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@tokeny/ui@https://codeload.github.com/tokeny-ai/tokeny-ui/tar.gz/5c99f9393769a6fd15d5875938bbaac1472bd442(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       clsx: 2.1.1
       lucide-react: 0.511.0(react@19.3.1)
