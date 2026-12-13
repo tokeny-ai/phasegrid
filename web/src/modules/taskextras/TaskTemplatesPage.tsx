@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Button, Checkbox, DatePicker, Dialog } from '@tokeny/ui';
 import {
   CheckSquare,
   FileStack,
@@ -10,8 +11,8 @@ import {
   Plus,
   Search,
   Trash2,
-  X,
 } from 'lucide-react';
+
 import { parseIsoDateToSlot } from '../../calendar/bitsetCalendar';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import { SelectDropdown } from '../../shared/SelectDropdown';
@@ -689,34 +690,23 @@ export const TaskTemplatesPage: React.FC<WorkspaceSidebarPageProps> = ({ workspa
       )}
 
       {/* Apply Template Modal */}
-      {applyTarget && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !applying) setApplyTarget(null);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-        >
-          <form
-            onSubmit={(e) => void handleApplyTemplate(e)}
-            className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">套用任务模板到项目</h3>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  模板：{applyTarget.name}（{applyTarget.taskCount} 个任务 ·{' '}
-                  {applyTarget.checklistCount} 条清单）
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setApplyTarget(null)}
-                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
+      <Dialog
+        open={Boolean(applyTarget)}
+        onOpenChange={(next) => {
+          if (!next && !applying) setApplyTarget(null);
+        }}
+        size="sm"
+        closeOnBackdrop={!applying}
+        closeOnEsc={!applying}
+        title="套用任务模板到项目"
+        description={
+          applyTarget
+            ? `模板：${applyTarget.name}（${applyTarget.taskCount} 个任务 · ${applyTarget.checklistCount} 条清单）`
+            : undefined
+        }
+      >
+        {applyTarget && (
+          <form onSubmit={(e) => void handleApplyTemplate(e)} className="space-y-4">
             <div className="space-y-3 text-xs">
               <div>
                 <label className="mb-1 block font-semibold text-slate-700">目标活跃项目</label>
@@ -761,12 +751,13 @@ export const TaskTemplatesPage: React.FC<WorkspaceSidebarPageProps> = ({ workspa
                   <label className="mb-1 block font-semibold text-slate-700">
                     计划开始日（可选）
                   </label>
-                  <input
-                    type="date"
-                    value={applyStartDate}
-                    onChange={(e) => setApplyStartDate(e.target.value)}
-                    className="h-9 w-full rounded-lg border border-slate-300 px-2.5 text-xs outline-none focus:border-indigo-500"
+                  <DatePicker
+                    size="sm"
+                    ariaLabel="计划开始日"
+                    value={applyStartDate || null}
+                    onChange={(iso) => setApplyStartDate(iso ?? '')}
                   />
+
                 </div>
 
                 <div>
@@ -792,53 +783,32 @@ export const TaskTemplatesPage: React.FC<WorkspaceSidebarPageProps> = ({ workspa
               </div>
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 pt-3">
-              <button
-                type="button"
-                onClick={() => setApplyTarget(null)}
-                className="cursor-pointer rounded-lg border border-slate-200 px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-              >
+            <div className="flex justify-end gap-2 border-t border-line pt-3">
+              <Button size="sm" variant="secondary" disabled={applying} onClick={() => setApplyTarget(null)}>
                 取消
-              </button>
-              <button
-                type="submit"
-                disabled={!applyProjectId || applying}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-45"
-              >
-                {applying && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {applying ? '正在套用...' : '确认套用'}
-              </button>
+              </Button>
+              <Button size="sm" type="submit" variant="primary" loading={applying} disabled={!applyProjectId}>
+                确认套用
+              </Button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
 
       {/* Create / Edit Template Modal */}
-      {editor && (
-        <div
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !saving) setEditor(null);
-          }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-        >
-          <form
-            onSubmit={(e) => void handleSaveEditor(e)}
-            className="flex max-h-[88vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-              <h3 className="text-sm font-bold text-slate-900">
-                {editor.mode === 'create' ? '新建工作空间任务模板' : '编辑任务模板'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setEditor(null)}
-                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-
-            <div className="flex-1 space-y-4 overflow-y-auto px-5 py-4 text-xs">
+      <Dialog
+        open={Boolean(editor)}
+        onOpenChange={(next) => {
+          if (!next && !saving) setEditor(null);
+        }}
+        size="lg"
+        closeOnBackdrop={!saving}
+        closeOnEsc={!saving}
+        title={editor?.mode === 'create' ? '新建工作空间任务模板' : '编辑任务模板'}
+      >
+        {editor && (
+          <form onSubmit={(e) => void handleSaveEditor(e)} className="space-y-4">
+            <div className="space-y-4 text-xs">
               {/* Template Metadata */}
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div className="sm:col-span-2">
@@ -953,17 +923,12 @@ export const TaskTemplatesPage: React.FC<WorkspaceSidebarPageProps> = ({ workspa
                     <span className="font-semibold text-slate-700">
                       预设检查清单 ({editor.rootChecklist.length})
                     </span>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] text-slate-600">
-                      <input
-                        type="checkbox"
-                        checked={editor.rootDriveProgress}
-                        onChange={(e) =>
-                          setEditor({ ...editor, rootDriveProgress: e.target.checked })
-                        }
-                        className="accent-indigo-600"
-                      />
-                      套用后开启「进度由清单驱动」
-                    </label>
+                    <Checkbox
+                      size="sm"
+                      checked={editor.rootDriveProgress}
+                      onChange={(checked) => setEditor({ ...editor, rootDriveProgress: checked })}
+                      label={<span className="text-[11px] text-fg-secondary">套用后开启「进度由清单驱动」</span>}
+                    />
                   </div>
 
                   {editor.rootChecklist.map((item, i) => (
@@ -1262,26 +1227,18 @@ export const TaskTemplatesPage: React.FC<WorkspaceSidebarPageProps> = ({ workspa
               )}
             </div>
 
-            <div className="flex justify-end gap-2 border-t border-slate-100 bg-slate-50/70 px-5 py-3">
-              <button
-                type="button"
-                onClick={() => setEditor(null)}
-                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-              >
+            <div className="flex justify-end gap-2 border-t border-line pt-3">
+              <Button size="sm" variant="secondary" disabled={saving} onClick={() => setEditor(null)}>
                 取消
-              </button>
-              <button
-                type="submit"
-                disabled={saving}
-                className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
-              >
-                {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {saving ? '保存中...' : '保存模板'}
-              </button>
+              </Button>
+              <Button size="sm" type="submit" variant="primary" loading={saving}>
+                保存模板
+              </Button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
     </div>
+
   );
 };

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { Button, Dialog } from '@tokeny/ui';
 import {
   CheckCircle2,
   ChevronDown,
@@ -6,8 +7,8 @@ import {
   Loader2,
   RefreshCw,
   RotateCcw,
-  X,
   XCircle,
+
 } from 'lucide-react';
 import { SelectDropdown } from '../../shared/SelectDropdown';
 import { useEscapeLayer } from '../../shared/escapeStack';
@@ -397,35 +398,26 @@ export const ReviewTimesheetTab: React.FC<ReviewTimesheetTabProps> = ({ workspac
       )}
 
       {/* Reject Reason Dialog */}
-      {rejectTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
-          onClick={() => setRejectTarget(null)}
-        >
-          <form
-            onSubmit={handleConfirmReject}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
-          >
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">驳回工时周期</h4>
-              <button
-                type="button"
-                onClick={() => setRejectTarget(null)}
-                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="text-xs text-slate-600">
-              成员：<span className="font-semibold text-slate-900">{rejectTarget.userName}</span> ·
+      <Dialog
+        open={Boolean(rejectTarget)}
+        onOpenChange={(next) => {
+          if (!next) setRejectTarget(null);
+        }}
+        size="sm"
+        tone="danger"
+        title="驳回工时周期"
+      >
+        {rejectTarget && (
+          <form onSubmit={handleConfirmReject} className="space-y-3">
+            <div className="text-xs text-fg-secondary">
+              成员：<span className="font-semibold text-fg">{rejectTarget.userName}</span> ·
               周期：<span className="font-mono">{rejectTarget.weekStart}</span> · 共{' '}
-              <span className="font-mono font-semibold text-indigo-700">
+              <span className="font-mono font-semibold text-brand">
                 {formatHoursFixed1(rejectTarget.totalHours)}h
               </span>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-fg-secondary">
                 驳回理由（必填，将通知填报人）
               </label>
               <textarea
@@ -435,58 +427,48 @@ export const ReviewTimesheetTab: React.FC<ReviewTimesheetTabProps> = ({ workspac
                 value={rejectReason}
                 onChange={(e) => setRejectReason(e.target.value)}
                 placeholder="请说明需要补充或核对的具体条目..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 outline-none focus:border-red-500"
+                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-fg outline-none focus:border-red-500"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setRejectTarget(null)}
-                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-              >
+              <Button size="sm" variant="secondary" onClick={() => setRejectTarget(null)}>
                 取消
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 type="submit"
-                disabled={actingId === rejectTarget.id || !rejectReason.trim()}
-                className="cursor-pointer rounded-lg bg-red-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-red-500 disabled:opacity-50"
+                variant="danger"
+                loading={actingId === rejectTarget.id}
+                disabled={!rejectReason.trim()}
               >
-                {actingId === rejectTarget.id ? '处理中...' : '确认驳回'}
-              </button>
+                确认驳回
+              </Button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
+
       {/* Reopen Approved Period Dialog */}
-      {reopenTarget && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[1px]"
-          onClick={() => setReopenTarget(null)}
-        >
-          <form
-            onSubmit={handleConfirmReopen}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-md space-y-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-xl"
-          >
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-bold text-slate-900">撤回通过 / 退回重填</h4>
-              <button
-                type="button"
-                onClick={() => setReopenTarget(null)}
-                className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="text-xs text-slate-600">
-              成员：<span className="font-semibold text-slate-900">{reopenTarget.userName}</span> ·
+      <Dialog
+        open={Boolean(reopenTarget)}
+        onOpenChange={(next) => {
+          if (!next) setReopenTarget(null);
+        }}
+        size="sm"
+        tone="warning"
+        title="撤回通过 / 退回重填"
+      >
+        {reopenTarget && (
+          <form onSubmit={handleConfirmReopen} className="space-y-3">
+            <div className="text-xs text-fg-secondary">
+              成员：<span className="font-semibold text-fg">{reopenTarget.userName}</span> ·
               周期：<span className="font-mono">{reopenTarget.weekStart}</span> · 共{' '}
-              <span className="font-mono font-semibold text-indigo-700">
+              <span className="font-mono font-semibold text-brand">
                 {formatHoursFixed1(reopenTarget.totalHours)}h
               </span>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">退回目标状态</label>
+              <label className="mb-1 block text-xs font-semibold text-fg-secondary">退回目标状态</label>
               <SelectDropdown
                 value={reopenStatus}
                 onChange={(v) => setReopenStatus(v as 'rejected' | 'draft')}
@@ -510,7 +492,7 @@ export const ReviewTimesheetTab: React.FC<ReviewTimesheetTabProps> = ({ workspac
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-semibold text-slate-700">
+              <label className="mb-1 block text-xs font-semibold text-fg-secondary">
                 退回说明（必填，将通知填报人）
               </label>
               <textarea
@@ -520,28 +502,27 @@ export const ReviewTimesheetTab: React.FC<ReviewTimesheetTabProps> = ({ workspac
                 value={reopenReason}
                 onChange={(e) => setReopenReason(e.target.value)}
                 placeholder="请说明撤回通过并要求重填的原因..."
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs text-slate-800 outline-none focus:border-amber-500"
+                className="w-full rounded-lg border border-line-strong bg-surface px-3 py-2 text-xs text-fg outline-none focus:border-amber-500"
               />
             </div>
             <div className="flex justify-end gap-2">
-              <button
-                type="button"
-                onClick={() => setReopenTarget(null)}
-                className="cursor-pointer rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50"
-              >
+              <Button size="sm" variant="secondary" onClick={() => setReopenTarget(null)}>
                 取消
-              </button>
-              <button
+              </Button>
+              <Button
+                size="sm"
                 type="submit"
-                disabled={actingId === reopenTarget.id || !reopenReason.trim()}
-                className="cursor-pointer rounded-lg bg-amber-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-amber-700 disabled:opacity-50"
+                variant="primary"
+                loading={actingId === reopenTarget.id}
+                disabled={!reopenReason.trim()}
               >
-                {actingId === reopenTarget.id ? '处理中...' : '确认退回'}
-              </button>
+                确认退回
+              </Button>
             </div>
           </form>
-        </div>
-      )}
+        )}
+      </Dialog>
+
     </div>
   );
 };

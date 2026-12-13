@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { X } from 'lucide-react';
+import { Button, DatePicker, Dialog } from '@tokeny/ui';
 import { SelectDropdown, type SelectOption } from '../../shared/SelectDropdown';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import type { MilestoneEntity, TaskEntity, UserMember } from '../../types/domain';
@@ -193,32 +193,16 @@ export const RAIDItemModal: React.FC<RAIDItemModalProps> = ({
   };
 
   return (
-    <div
-      data-testid="raid-item-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
+      size="lg"
+      testId="raid-item-modal"
+      title={initialItem ? '编辑 RAID 条目' : '新增 RAID 风险与问题条目'}
+      description="概率与影响评分将自动计算综合风险等级（1-4 低 · 5-9 中 · 10-15 高 · 16-25 极高）"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">
-              {initialItem ? '编辑 RAID 条目' : '新增 RAID 风险与问题条目'}
-            </h2>
-            <p className="text-[11px] text-slate-500">
-              概率与影响评分将自动计算综合风险等级（1-4 低 · 5-9 中 · 10-15 高 · 16-25 极高）
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭弹窗"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
         <form onSubmit={handleSubmit} className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4">
           {localError && (
@@ -318,11 +302,11 @@ export const RAIDItemModal: React.FC<RAIDItemModalProps> = ({
             </div>
             <div>
               <label className="mb-1 block text-xs font-semibold text-slate-700">目标处理/到期日</label>
-              <input
-                type="date"
-                value={dueDate}
-                onChange={(e) => setDueDate(e.target.value)}
-                className="h-8 w-full rounded-lg border border-slate-300 px-2.5 text-xs text-slate-800 outline-none focus:border-indigo-500"
+              <DatePicker
+                size="sm"
+                ariaLabel="目标处理/到期日"
+                value={dueDate || null}
+                onChange={(iso) => setDueDate(iso ?? '')}
               />
             </div>
           </div>
@@ -400,24 +384,16 @@ export const RAIDItemModal: React.FC<RAIDItemModalProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
+          <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
+            <Button size="sm" variant="secondary" onClick={onClose}>
               取消
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="h-8 cursor-pointer rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-55"
-            >
-              {saving ? '保存中...' : initialItem ? '保存修改' : '创建条目'}
-            </button>
+            </Button>
+            <Button size="sm" type="submit" variant="primary" loading={saving}>
+              {initialItem ? '保存修改' : '创建条目'}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
+
 };

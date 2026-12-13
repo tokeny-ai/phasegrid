@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Checkbox } from '@tokeny/ui';
 import { AlertTriangle, Globe, Info, Lock, RefreshCw, Shield, Trash2, UserPlus } from 'lucide-react';
 import type { ProjectSettingsSectionProps } from '../registry';
 import { PhaseGridApiError, useModuleApi } from '../useModuleApi';
@@ -244,17 +245,19 @@ export const ProjectAccessView: React.FC<ProjectAccessViewProps> = ({
               </div>
             </div>
             {pendingVisibility === 'workspace' && overrideCount > 0 && (
-              <label className="flex cursor-pointer items-center gap-2 rounded-lg border border-amber-200 bg-white/80 px-2.5 py-1.5 text-[11px] font-medium text-amber-900">
-                <input
-                  type="checkbox"
+              <div className="rounded-lg border border-amber-200 bg-white/80 px-2.5 py-1.5">
+                <Checkbox
+                  size="sm"
                   checked={clearOverrides}
-                  onChange={(e) => setClearOverrides(e.target.checked)}
-                  className="h-3.5 w-3.5 rounded border-amber-300 text-amber-600"
+                  onChange={setClearOverrides}
+                  label={
+                    <span className="text-[11px] font-medium text-amber-900 dark:text-amber-300">
+                      同时清除 {overrideCount} 条项目级角色覆盖，恢复沿用团队空间角色
+                    </span>
+                  }
                 />
-                <span>
-                  同时清除 {overrideCount} 条项目级角色覆盖，恢复沿用团队空间角色
-                </span>
-              </label>
+              </div>
+
             )}
             <div className="flex items-center justify-end gap-2">
               <button

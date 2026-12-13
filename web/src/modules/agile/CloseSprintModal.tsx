@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertCircle, CheckCircle2, Flag, Loader2, X } from 'lucide-react';
+import { Button, Dialog } from '@tokeny/ui';
+import { AlertCircle, CheckCircle2, Flag } from 'lucide-react';
 import { SelectDropdown, type SelectOption } from '../../shared/SelectDropdown';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import type { SprintDTO, SprintItemDTO, UnfinishedAction } from './types';
@@ -108,32 +109,38 @@ export const CloseSprintModal: React.FC<CloseSprintModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="结束迭代"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !submitting) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !submitting) onClose();
       }}
-    >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Flag className="h-4 w-4 text-emerald-600" />
-            <h3 className="text-sm font-bold text-slate-900">结束迭代 · {sprint.name}</h3>
-          </div>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={onClose}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+      size="sm"
+      closeOnBackdrop={!submitting}
+      closeOnEsc={!submitting}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Flag className="h-4 w-4 text-emerald-600" />
+          <span>结束迭代 · {sprint.name}</span>
+        </span>
+      }
+      footer={
+        <>
+          <Button size="sm" variant="secondary" disabled={submitting} onClick={onClose}>
+            取消
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            loading={submitting}
+            data-testid="close-sprint-confirm"
+            onClick={handleConfirm}
           >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-4 p-5 text-xs">
+            确认结束迭代
+          </Button>
+        </>
+      }
+    >
+        <div className="space-y-4 text-xs">
           {/* Completion metrics */}
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3">
@@ -218,28 +225,7 @@ export const CloseSprintModal: React.FC<CloseSprintModalProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={onClose}
-              className="h-8 cursor-pointer rounded-lg border border-slate-200 px-3.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-            >
-              取消
-            </button>
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleConfirm}
-              data-testid="close-sprint-confirm"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-emerald-600 px-4 text-xs font-semibold text-white hover:bg-emerald-500 disabled:opacity-50"
-            >
-              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>确认结束迭代</span>
-            </button>
-          </div>
         </div>
-      </div>
-    </div>
+    </Dialog>
   );
 };

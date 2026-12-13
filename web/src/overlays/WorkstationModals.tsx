@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Button, Checkbox, DatePicker, Dialog } from '@tokeny/ui';
 import {
   AlertTriangle,
   Check,
@@ -18,8 +19,8 @@ import {
   Sparkles,
   Terminal,
   Trash2,
-  X,
 } from 'lucide-react';
+
 import { slotToIsoDate } from '../calendar/bitsetCalendar';
 import { SelectDropdown } from '../shared/SelectDropdown';
 import { useEscapeLayer } from '../shared/escapeStack';
@@ -63,36 +64,17 @@ export const RiskRadarModal: React.FC<{
   const hitMap = new Map(riskReport.findings.map((f) => [f.ruleCode, f]));
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="lg"
+      tone="warning"
+      title="排期健康度全面诊断报告"
+      description="实时扫描关键路径、里程碑达成率、前后置依赖与团队排期负载"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[82vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <AlertTriangle className="h-5 w-5 text-amber-600" />
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                排期健康度全面诊断报告
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                实时扫描关键路径、里程碑达成率、前后置依赖与团队排期负载
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-3 overflow-y-auto p-5 text-xs">
+      <div className="space-y-3 text-xs">
           {/* Score Banner */}
           <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 p-4">
             <div>
@@ -181,9 +163,8 @@ export const RiskRadarModal: React.FC<{
               );
             })}
           </div>
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 };
 
@@ -349,36 +330,21 @@ export const PortalShareModal: React.FC<{
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="lg"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Share2 className="h-4 w-4 text-brand" />
+          <span>生成对外只读进度门户</span>
+        </span>
+      }
+      description="为客户或外部协作方生成免登录只读链接，自动隐藏内部备注与私人邮箱"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[86vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <Share2 className="h-5 w-5 text-indigo-600" />
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                生成对外只读进度门户
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                为客户或外部协作方生成免登录只读链接，自动隐藏内部备注与私人邮箱
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+      <div className="space-y-4 text-xs">
           <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-emerald-900">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
@@ -421,56 +387,50 @@ export const PortalShareModal: React.FC<{
           {/* Passcode & Display Toggles */}
           <div className="space-y-2.5 rounded-xl border border-slate-200 bg-slate-50/70 p-3.5">
             <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 font-semibold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={enablePasscode}
-                  onChange={(e) => setEnablePasscode(e.target.checked)}
-                  className="rounded accent-indigo-600"
-                />
-                开启访问口令保护
-              </label>
+              <Checkbox
+                size="sm"
+                checked={enablePasscode}
+                onChange={setEnablePasscode}
+                label={<span className="text-xs font-semibold text-fg">开启访问口令保护</span>}
+              />
               {enablePasscode && (
                 <input
                   type="text"
                   value={passcode}
                   maxLength={16}
                   onChange={(e) => setPasscode(e.target.value)}
-                  className="w-28 rounded border border-slate-300 bg-white px-2 py-1 text-center font-mono font-bold tracking-wider text-slate-900"
+                  className="w-28 rounded border border-line-strong bg-surface px-2 py-1 text-center font-mono font-bold tracking-wider text-fg"
                 />
               )}
             </div>
 
-            <label className="flex items-center gap-2 text-slate-700">
-              <input
-                type="checkbox"
+            <div>
+              <Checkbox
+                size="sm"
                 checked={hideAssignees}
-                onChange={(e) => setHideAssignees(e.target.checked)}
-                className="rounded accent-indigo-600"
+                onChange={setHideAssignees}
+                label={<span className="text-xs text-fg-secondary">隐藏成员真实姓名（对外匿名显示为角色编号）</span>}
               />
-              隐藏成员真实姓名（对外匿名显示为角色编号）
-            </label>
+            </div>
 
-            <label className="flex items-center gap-2 text-slate-700">
-              <input
-                type="checkbox"
+            <div>
+              <Checkbox
+                size="sm"
                 checked={showBaselineDiff}
-                onChange={(e) => setShowBaselineDiff(e.target.checked)}
-                className="rounded accent-indigo-600"
+                onChange={setShowBaselineDiff}
+                label={<span className="text-xs text-fg-secondary">展示立项基线对比与偏差天数</span>}
               />
-              展示立项基线对比与偏差天数
-            </label>
+            </div>
 
             {runtimeMode === 'online' && (
-              <label className="flex items-center gap-2 text-slate-700">
-                <input
-                  type="checkbox"
+              <div>
+                <Checkbox
+                  size="sm"
                   checked={showTopRisks}
-                  onChange={(e) => setShowTopRisks(e.target.checked)}
-                  className="rounded accent-indigo-600"
+                  onChange={setShowTopRisks}
+                  label={<span className="text-xs text-fg-secondary">展示 Top 5 未关闭风险与问题（仅标题、等级与状态，不含负责人和应对措施）</span>}
                 />
-                展示 Top 5 未关闭风险与问题（仅标题、等级与状态，不含负责人和应对措施）
-              </label>
+              </div>
             )}
 
             <div>
@@ -599,9 +559,8 @@ export const PortalShareModal: React.FC<{
               ))}
             </div>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 };
 
@@ -704,38 +663,21 @@ export const McpConnectModal: React.FC<{
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="md"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Terminal className="h-4 w-4 text-brand" />
+          <span>接入 Tokeny 桌面端 / AI 工具 `/mcp`</span>
+        </span>
+      }
+      description="单项目专属权限隔离 · 所有 AI 排期建议均需您在网页端确认后生效"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Terminal className="h-4 w-4" />
-            </span>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                接入 Tokeny 桌面端 / AI 工具 `/mcp`
-              </h3>
-              <p className="text-[11px] text-slate-500">
-                单项目专属权限隔离 · 所有 AI 排期建议均需您在网页端确认后生效
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-200/70"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-4 p-5 text-xs">
+      <div className="space-y-4 text-xs">
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
             点击下方按钮将生成一把仅限当前项目{' '}
             <code className="rounded bg-white px-1 font-mono text-slate-900">
@@ -779,9 +721,8 @@ export const McpConnectModal: React.FC<{
               </pre>
             </div>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
 };
 
@@ -847,44 +788,30 @@ export const QuotaUpgradeModal: React.FC = () => {
 
   const safeSelfHostUrl =
     toSafeExternalHref(quota.selfHostDocsUrl ?? selfHostOpt?.url ?? '') ??
-    'https://github.com/velanave/phasegrid#quick-start';
+    'https://github.com/tokeny-ai/phasegrid#quick-start';
 
   const spec = getQuotaCopySpec(quota);
 
   // Branch A: Tokeny AI Insufficient Points (HTTP 402 from AI Gateway)
   if (isInsufficientPoints) {
     return (
-      <div
-        data-testid="quota-upgrade-modal"
-        onClick={() => projectStore.closeQuotaModal()}
-        className="tk-modal-backdrop fixed inset-0 z-[1400] flex items-center justify-center p-4"
+      <Dialog
+        open
+        onOpenChange={(next) => {
+          if (!next) projectStore.closeQuotaModal();
+        }}
+        size="sm"
+        tone="warning"
+        testId="quota-upgrade-modal"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Coins className="h-4 w-4 text-amber-600" />
+            <span>Tokeny AI 通用积分不足</span>
+          </span>
+        }
+        description="充值后即可在光格、墨格、序格、绘界四款应用中通用消费"
       >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-md overflow-hidden rounded-2xl border border-amber-200/90 bg-white p-6 shadow-2xl"
-        >
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-200/80">
-                <Coins className="h-5 w-5" />
-              </span>
-              <div>
-                <h3 className="text-sm font-bold text-slate-900">
-                  Tokeny AI 通用积分不足
-                </h3>
-                <p className="mt-0.5 text-[11px] text-slate-500">
-                  充值后即可在光格、墨格、序格、绘界四款应用中通用消费
-                </p>
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => projectStore.closeQuotaModal()}
-              className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
+        <div>
 
           <p className="mt-3.5 rounded-xl border border-amber-100 bg-amber-50/60 px-3.5 py-2.5 text-xs leading-relaxed text-amber-950">
             {quota.message || '当前账号可用积分不足，请先前往 Tokeny 会员与积分中心充值后再试。'}
@@ -922,49 +849,36 @@ export const QuotaUpgradeModal: React.FC = () => {
             </button>
           </div>
         </div>
-      </div>
+      </Dialog>
     );
   }
 
   // Branch B: Resource / Plan Tier Quota Exceeded
   return (
-    <div
-      data-testid="quota-upgrade-modal"
-      onClick={() => projectStore.closeQuotaModal()}
-      className="tk-modal-backdrop fixed inset-0 z-[1400] flex items-center justify-center p-4"
+    <Dialog
+      open
+      onOpenChange={(next) => {
+        if (!next) projectStore.closeQuotaModal();
+      }}
+      size="sm"
+      testId="quota-upgrade-modal"
+      title={
+        <span className="inline-flex items-center gap-2">
+          {quota.tokenyBound || isSaasOrSso ? (
+            <Rocket className="h-4 w-4 text-brand" />
+          ) : (
+            <Gift className="h-4 w-4 text-brand" />
+          )}
+          <span>
+            {quota.tokenyBound || isSaasOrSso
+              ? '已达当前套餐配额上限 · 升级解锁更高容量'
+              : '绑定 Tokeny 账号立即免费扩容'}
+          </span>
+        </span>
+      }
+      description="已自动保留您刚刚编辑的内容，升级后可继续提交"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl"
-      >
-        <div className="flex items-start justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-50 text-indigo-600">
-              {quota.tokenyBound || isSaasOrSso ? (
-                <Rocket className="h-5 w-5" />
-              ) : (
-                <Gift className="h-5 w-5" />
-              )}
-            </span>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">
-                {quota.tokenyBound || isSaasOrSso
-                  ? '已达当前套餐配额上限 · 升级解锁更高容量'
-                  : '绑定 Tokeny 账号立即免费扩容'}
-              </h3>
-              <p className="mt-0.5 text-[11px] text-slate-500">
-                已自动保留您刚刚编辑的内容，升级后可继续提交
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => projectStore.closeQuotaModal()}
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+      <div>
 
         <p className="mt-3 text-xs leading-relaxed text-slate-600">{quota.message}</p>
 
@@ -1024,7 +938,7 @@ export const QuotaUpgradeModal: React.FC = () => {
           </div>
         )}
       </div>
-    </div>
+    </Dialog>
   );
 };
 
@@ -1130,15 +1044,17 @@ export const CommandPaletteModal: React.FC<{
     flatRunners.length > 0 ? Math.max(0, Math.min(activeIndex, flatRunners.length - 1)) : -1;
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-start justify-center pt-24"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="md"
+      hideHeader
+      bodyClassName="p-0"
     >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center gap-2 border-b border-slate-200 px-4 py-3">
+      <div>
+        <div className="flex items-center gap-2 border-b border-line px-4 py-3">
           <Search className="h-4 w-4 text-slate-400" />
           <input
             type="text"
@@ -1246,7 +1162,7 @@ export const CommandPaletteModal: React.FC<{
           )}
         </div>
       </div>
-    </div>
+    </Dialog>
   );
 };
 
@@ -1265,12 +1181,15 @@ export const NewProjectModal: React.FC<{
   if (!open) return null;
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="sm"
+      title="新建空白排期项目"
     >
       <form
-        onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
           if (submitting) return;
@@ -1283,21 +1202,10 @@ export const NewProjectModal: React.FC<{
             if (onCreated) onCreated(newId);
           }
         }}
-        className="w-full max-w-md space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-xs shadow-2xl"
+        className="space-y-4 text-xs"
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900">新建空白排期项目</h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer text-slate-400 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
         <div>
-          <label className="mb-1 block font-semibold text-slate-700">项目名称</label>
+          <label className="mb-1 block font-semibold text-fg-secondary">项目名称</label>
           <input
             type="text"
             required
@@ -1305,49 +1213,44 @@ export const NewProjectModal: React.FC<{
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="例如：核心账务系统升级割接"
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs outline-none focus:border-indigo-600"
+            className="h-8 w-full rounded-lg border border-line-strong bg-surface px-3 text-xs text-fg outline-none focus:border-brand"
           />
         </div>
 
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block font-semibold text-slate-700">项目代号</label>
+            <label className="mb-1 block font-semibold text-fg-secondary">项目代号</label>
             <input
               type="text"
               value={code}
               onChange={(e) => setCode(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 font-mono uppercase outline-none focus:border-indigo-600"
+              className="h-8 w-full rounded-lg border border-line-strong bg-surface px-3 font-mono uppercase text-fg outline-none focus:border-brand"
             />
           </div>
           <div>
-            <label className="mb-1 block font-semibold text-slate-700">计划开始日期</label>
-            <input
-              type="date"
-              value={anchorDate}
-              onChange={(e) => setAnchorDate(e.target.value)}
-              className="w-full rounded-lg border border-slate-300 px-3 py-1.5 outline-none focus:border-indigo-600"
+            <label className="mb-1 block font-semibold text-fg-secondary">计划开始日期</label>
+            <DatePicker
+              size="sm"
+              ariaLabel="计划开始日期"
+              clearable={false}
+              value={anchorDate || null}
+              onChange={(iso) => {
+                if (iso) setAnchorDate(iso);
+              }}
             />
           </div>
         </div>
 
         <div className="flex justify-end gap-2 pt-2">
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-xl border border-slate-200 px-4 py-2 font-medium text-slate-600 hover:bg-slate-50"
-          >
+          <Button size="sm" variant="secondary" onClick={onClose}>
             取消
-          </button>
-          <button
-            type="submit"
-            disabled={submitting}
-            className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-2 font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50"
-          >
-            {submitting ? '创建中...' : '创建项目'}
-          </button>
+          </Button>
+          <Button size="sm" type="submit" variant="primary" loading={submitting}>
+            创建项目
+          </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 };
 
@@ -1374,56 +1277,49 @@ export const AuthLoginModal: React.FC<{
   if (authConfig.ssoEnabled) {
     const providerName = authConfig.providerName || 'Tokeny';
     return (
-      <div
-        onClick={onClose}
-        className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+      <Dialog
+        open={open}
+        onOpenChange={(next) => {
+          if (!next) onClose();
+        }}
+        size="sm"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <ShieldCheck className="h-4 w-4 text-brand" />
+            <span>{providerName} 统一账号登录</span>
+          </span>
+        }
       >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="w-full max-w-sm space-y-4 rounded-2xl border border-slate-200 bg-white p-5 text-xs shadow-2xl"
-        >
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-indigo-600" />
-              <h3 className="text-sm font-bold text-slate-900">
-                {providerName} 统一账号登录
-              </h3>
-            </div>
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer text-slate-400 hover:text-slate-700"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-          <p className="leading-relaxed text-slate-600">
+        <div className="space-y-4 text-xs">
+          <p className="leading-relaxed text-fg-secondary">
             使用 {providerName} 账号一键进入专属项目空间，自动同步您的排期数据与通用 AI 积分额度。
           </p>
-          <button
-            type="button"
+          <Button
+            variant="primary"
+            className="w-full"
             onClick={() => {
               onClose();
               projectStore.redirectToTokenySSO('/workspace');
             }}
-            style={{ background: 'var(--tk-brand-gradient)' }}
-            className="flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-95"
           >
             <span>使用 {providerName} 账号一键登录</span>
             <ExternalLink className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         </div>
-      </div>
+      </Dialog>
     );
   }
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="sm"
+      title={isRegister ? '注册在线协同空间' : '登录在线协同工作台'}
     >
       <form
-        onClick={(e) => e.stopPropagation()}
         onSubmit={async (e) => {
           e.preventDefault();
           setSubmitting(true);
@@ -1438,20 +1334,8 @@ export const AuthLoginModal: React.FC<{
             if (onAuthenticated) onAuthenticated();
           }
         }}
-        className="w-full max-w-sm space-y-3.5 rounded-2xl border border-slate-200 bg-white p-5 text-xs shadow-2xl"
+        className="space-y-3.5 text-xs"
       >
-        <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-slate-900">
-            {isRegister ? '注册在线协同空间' : '登录在线协同工作台'}
-          </h3>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer text-slate-400 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
         {isRegister && (
           <div>
@@ -1499,17 +1383,17 @@ export const AuthLoginModal: React.FC<{
           {submitting ? '正在验证...' : isRegister ? '创建空间并进入' : '登录进入工作台'}
         </button>
 
-        <div className="text-center text-[11px] text-slate-500">
+        <div className="text-center text-[11px] text-fg-muted">
           <button
             type="button"
             onClick={() => setIsRegister((v) => !v)}
-            className="cursor-pointer font-medium text-indigo-600 hover:underline"
+            className="cursor-pointer font-medium text-brand hover:underline"
           >
             {isRegister ? '已有账号？直接登录' : '新用户？免费注册独立空间'}
           </button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 };
 

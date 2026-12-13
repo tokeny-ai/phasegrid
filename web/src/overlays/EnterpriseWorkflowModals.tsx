@@ -1,10 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import {
   Button,
+  Checkbox,
+  DatePicker,
   Dialog,
 } from '@tokeny/ui';
+
 import {
-  AlertOctagon,
   Archive,
   ArrowRightLeft,
   CheckCircle2,
@@ -24,8 +26,8 @@ import {
   Shield,
   Trash2,
   Users,
-  X,
 } from 'lucide-react';
+
 import {
   ApiMcpKeysTab,
   AuditLogsTab,
@@ -1036,32 +1038,21 @@ export const MilestoneEditorModal: React.FC<{
   };
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="md"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Flag className="h-4 w-4 text-brand" />
+          <span>{isEdit ? '编辑里程碑与验收交付物' : '新建阶段交付里程碑'}</span>
+        </span>
+      }
     >
-      <form
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={(e) => void handleSubmit(e)}
-        className="flex max-h-[86vh] w-full max-w-lg flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Flag className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">
-              {isEdit ? '编辑里程碑与验收交付物' : '新建阶段交付里程碑'}
-            </h3>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-200/70"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex-1 space-y-3.5 overflow-y-auto p-5 text-xs">
+      <form onSubmit={(e) => void handleSubmit(e)} className="flex flex-col gap-3.5 text-xs">
+        <div className="space-y-3.5">
           <div>
             <label className="mb-1 block font-semibold text-slate-700">里程碑名称</label>
             <input
@@ -1079,12 +1070,14 @@ export const MilestoneEditorModal: React.FC<{
           <div className="grid grid-cols-2 gap-3">
             <div>
               <label className="mb-1 block font-semibold text-slate-700">目标达成日期</label>
-              <input
-                type="date"
-                required
-                value={targetDate}
-                onChange={(e) => setTargetDate(e.target.value)}
-                className="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 outline-none focus:border-indigo-600"
+              <DatePicker
+                size="sm"
+                ariaLabel="目标达成日期"
+                clearable={false}
+                value={targetDate || null}
+                onChange={(iso) => {
+                  if (iso) setTargetDate(iso);
+                }}
               />
             </div>
             <div>
@@ -1116,15 +1109,12 @@ export const MilestoneEditorModal: React.FC<{
                   未签收时将根据关联任务的最新完成时间自动计算准点或偏差状态
                 </div>
               </div>
-              <label className="inline-flex cursor-pointer items-center gap-1.5 font-semibold text-emerald-700">
-                <input
-                  type="checkbox"
-                  checked={signedOff}
-                  onChange={(e) => setSignedOff(e.target.checked)}
-                  className="rounded accent-emerald-600"
-                />
-                已达成签收
-              </label>
+              <Checkbox
+                size="sm"
+                checked={signedOff}
+                onChange={setSignedOff}
+                label={<span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400">已达成签收</span>}
+              />
             </div>
           )}
 
@@ -1248,24 +1238,16 @@ export const MilestoneEditorModal: React.FC<{
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
-            >
+            <Button size="sm" variant="secondary" onClick={onClose}>
               取消
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="cursor-pointer rounded-xl bg-indigo-600 px-4 py-1.5 font-bold text-white shadow-xs hover:bg-indigo-500 disabled:opacity-50"
-            >
-              {saving ? '保存中...' : isEdit ? '保存里程碑' : '创建里程碑'}
-            </button>
+            </Button>
+            <Button size="sm" type="submit" variant="primary" loading={saving}>
+              {isEdit ? '保存里程碑' : '创建里程碑'}
+            </Button>
           </div>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 };
 
@@ -1297,38 +1279,23 @@ export const BlockedReasonModal: React.FC<{
   if (!open) return null;
 
   return (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="sm"
+      tone="danger"
+      title="记录任务受阻原因"
+      description={`任务：${taskTitle}`}
     >
       <form
-        onClick={(e) => e.stopPropagation()}
         onSubmit={(e) => {
           e.preventDefault();
           onConfirm(reason.trim().slice(0, 300) || '外部依赖受阻，待协调推进');
         }}
-        className="w-full max-w-md space-y-4 rounded-2xl border border-red-200 bg-white p-5 text-xs shadow-2xl"
+        className="space-y-4 text-xs"
       >
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-red-100 text-red-600">
-              <AlertOctagon className="h-4 w-4" />
-            </span>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900">记录任务受阻原因</h3>
-              <p className="mt-0.5 line-clamp-1 text-[11px] text-slate-500">
-                任务：{taskTitle}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
 
         <div className="space-y-2">
           <div className="text-[11px] font-semibold text-slate-500">常用受阻标签（点击快速填入）</div>
@@ -1364,21 +1331,15 @@ export const BlockedReasonModal: React.FC<{
         </div>
 
         <div className="flex justify-end gap-2 pt-1">
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-xl border border-slate-200 px-4 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
-          >
+          <Button size="sm" variant="secondary" onClick={onClose}>
             取消
-          </button>
-          <button
-            type="submit"
-            className="cursor-pointer rounded-xl bg-red-600 px-4 py-1.5 font-bold text-white hover:bg-red-700"
-          >
+          </Button>
+          <Button size="sm" type="submit" variant="danger">
             确认标记受阻
-          </button>
+          </Button>
         </div>
       </form>
-    </div>
+    </Dialog>
   );
 };
+

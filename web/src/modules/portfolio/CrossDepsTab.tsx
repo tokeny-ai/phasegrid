@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Checkbox } from '@tokeny/ui';
 import {
   AlertTriangle,
   ArrowRight,
@@ -438,15 +439,13 @@ export const CrossDepsTab: React.FC<CrossDepsTabProps> = ({ workspaceId }) => {
               {canWriteWorkspace && (
                 confirmDeleteId === cd.id ? (
                   <div className="flex flex-wrap items-center gap-2 rounded-xl border border-red-200 bg-red-50/90 px-3 py-2 text-[11px]">
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-red-900">
-                      <input
-                        type="checkbox"
-                        checked={releaseConstraint}
-                        onChange={(e) => setReleaseConstraint(e.target.checked)}
-                        className="h-3.5 w-3.5 rounded border-red-300 text-red-600"
-                      />
-                      <span>同时释放后置任务自动设置的最早开始约束</span>
-                    </label>
+                    <Checkbox
+                      size="sm"
+                      checked={releaseConstraint}
+                      onChange={setReleaseConstraint}
+                      label={<span className="text-[11px] font-medium text-red-900 dark:text-red-300">同时释放后置任务自动设置的最早开始约束</span>}
+                    />
+
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"

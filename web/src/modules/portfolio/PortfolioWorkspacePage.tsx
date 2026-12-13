@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import {
   Briefcase,
   GanttChartSquare,
@@ -89,33 +90,20 @@ export const PortfolioWorkspacePage: React.FC<WorkspaceSidebarPageProps> = ({ wo
           </div>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="多项目总览视图切换"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-testid={`portfolio-tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-all ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          size="sm"
+          ariaLabel="多项目总览视图切换"
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as PortfolioTabId)}
+
+          options={tabs.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+            icon: tab.icon,
+            testId: `portfolio-tab-${tab.id}`,
+          }))}
+        />
+
       </div>
 
       {activeTab === 'board' && (

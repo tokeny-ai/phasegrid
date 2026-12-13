@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Calendar, Loader2, Target, X } from 'lucide-react';
+import { Button, DatePicker, Dialog } from '@tokeny/ui';
+import { Calendar, Target } from 'lucide-react';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import type { SprintDTO } from './types';
 import { computeDefaultSprintDates } from './utils';
@@ -101,34 +102,22 @@ export const SprintFormModal: React.FC<SprintFormModalProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={editingSprint ? '编辑迭代' : '新建迭代'}
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget && !submitting) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next && !submitting) onClose();
       }}
+      size="sm"
+      closeOnBackdrop={!submitting}
+      closeOnEsc={!submitting}
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Target className="h-4 w-4 text-brand" />
+          <span>{editingSprint ? '编辑迭代' : '新建迭代'}</span>
+        </span>
+      }
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-100 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Target className="h-4 w-4 text-indigo-600" />
-            <h3 className="text-sm font-bold text-slate-900">
-              {editingSprint ? '编辑迭代' : '新建迭代'}
-            </h3>
-          </div>
-          <button
-            type="button"
-            disabled={submitting}
-            onClick={onClose}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-3.5 p-5 text-xs">
+        <form onSubmit={handleSubmit} className="space-y-3.5 text-xs">
           <div>
             <label className="mb-1 block font-semibold text-slate-700">
               迭代名称 <span className="text-red-500">*</span>
@@ -150,11 +139,11 @@ export const SprintFormModal: React.FC<SprintFormModalProps> = ({
                 <Calendar className="h-3.5 w-3.5 text-slate-400" />
                 <span>开始日期</span>
               </label>
-              <input
-                type="date"
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500"
+              <DatePicker
+                size="sm"
+                ariaLabel="开始日期"
+                value={startDate || null}
+                onChange={(iso) => setStartDate(iso ?? '')}
               />
             </div>
             <div>
@@ -162,11 +151,11 @@ export const SprintFormModal: React.FC<SprintFormModalProps> = ({
                 <Calendar className="h-3.5 w-3.5 text-slate-400" />
                 <span>结束日期</span>
               </label>
-              <input
-                type="date"
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                className="h-9 w-full rounded-lg border border-slate-300 px-2.5 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500"
+              <DatePicker
+                size="sm"
+                ariaLabel="结束日期"
+                value={endDate || null}
+                onChange={(iso) => setEndDate(iso ?? '')}
               />
             </div>
           </div>
@@ -206,26 +195,21 @@ export const SprintFormModal: React.FC<SprintFormModalProps> = ({
           )}
 
           <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={onClose}
-              className="h-8 cursor-pointer rounded-lg border border-slate-200 px-3.5 text-xs font-semibold text-slate-600 hover:bg-slate-50"
-            >
+            <Button size="sm" variant="secondary" disabled={submitting} onClick={onClose}>
               取消
-            </button>
-            <button
+            </Button>
+            <Button
+              size="sm"
               type="submit"
-              disabled={submitting}
+              variant="primary"
+              loading={submitting}
               data-testid="sprint-form-submit"
-              className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-500 disabled:opacity-50"
             >
-              {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>{editingSprint ? '保存修改' : '创建迭代'}</span>
-            </button>
+              {editingSprint ? '保存修改' : '创建迭代'}
+            </Button>
           </div>
         </form>
-      </div>
-    </div>
+    </Dialog>
   );
+
 };

@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { CheckCircle2, Download, Loader2, ShieldAlert, X } from 'lucide-react';
+import { Dialog } from '@tokeny/ui';
+import { CheckCircle2, Download, Loader2, ShieldAlert } from 'lucide-react';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import { fetchProjectAuditRisks, importRAIDFromAudit } from './api';
 import type { BackendRiskAuditReportDTO, BackendRiskFindingDTO } from './types';
@@ -89,35 +90,22 @@ export const RAIDAuditImportModal: React.FC<RAIDAuditImportModalProps> = ({
   };
 
   return (
-    <div
-      data-testid="raid-audit-import-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
+      size="lg"
+      testId="raid-audit-import-modal"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <ShieldAlert className="h-4 w-4 text-amber-600" />
+          <span>从系统排期体检一键导入风险</span>
+        </span>
+      }
+      description="自动读取 8 维排期体检结果，映射概率与影响评分、应对建议及关联任务/里程碑"
     >
-      <div className="flex max-h-[85vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <ShieldAlert className="h-4 w-4 text-amber-600" />
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">从系统排期体检一键导入风险</h2>
-              <p className="text-[11px] text-slate-500">
-                自动读取 8 维排期体检结果，映射概率与影响评分、应对建议及关联任务/里程碑
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭弹窗"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="flex-1 overflow-y-auto px-5 py-4">
+      <div>
           {error && (
             <div className="mb-3 rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {error}
@@ -201,8 +189,8 @@ export const RAIDAuditImportModal: React.FC<RAIDAuditImportModalProps> = ({
               })}
             </div>
           )}
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
+
 };

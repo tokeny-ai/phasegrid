@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { DatePicker } from '@tokeny/ui';
 import { CalendarPlus, Loader2, Save, Trash2, X } from 'lucide-react';
 import { SelectDropdown, type SelectOption } from '../../shared/SelectDropdown';
 import type { CalendarOverride, CalendarOverrideMode } from '../../types/domain';
@@ -149,19 +150,20 @@ export const OverrideListEditor: React.FC<OverrideListEditorProps> = ({
       {!disabled && (
         <div className="space-y-1.5 rounded-xl border border-slate-200 bg-slate-50/70 p-2.5">
           <div className="flex flex-wrap items-center gap-2">
-            <input
-              type="date"
-              min={MIN_OVERRIDE_DATE}
-              max={MAX_OVERRIDE_DATE}
-              value={date}
-              aria-label="例外日期"
-              data-testid="override-add-date"
-              onChange={(e) => {
-                setDate(e.target.value);
-                setError('');
-              }}
-              className="h-8 rounded-lg border border-slate-300 bg-white px-2 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500"
-            />
+            <div data-testid="override-add-date" className="w-40">
+              <DatePicker
+                size="sm"
+                ariaLabel="例外日期"
+                minDate={MIN_OVERRIDE_DATE}
+                maxDate={MAX_OVERRIDE_DATE}
+                value={date || null}
+                onChange={(iso) => {
+                  setDate(iso ?? '');
+                  setError('');
+                }}
+              />
+            </div>
+
             <SelectDropdown
               value={mode}
               options={MODE_OPTIONS}

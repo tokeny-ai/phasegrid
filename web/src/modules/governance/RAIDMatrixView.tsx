@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Checkbox } from '@tokeny/ui';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -350,15 +351,13 @@ export const RAIDMatrixView: React.FC<RAIDMatrixViewProps> = ({
                           </>
                         ) : confirmAction.kind === 'revertEscalate' && onRevertEscalate ? (
                           <>
-                            <label className="inline-flex cursor-pointer items-center gap-1 text-pink-800">
-                              <input
-                                type="checkbox"
-                                checked={deleteLinkedIssue}
-                                onChange={(e) => setDeleteLinkedIssue(e.target.checked)}
-                                className="h-3 w-3 rounded border-pink-300 text-pink-600"
-                              />
-                              <span>同时删除关联问题</span>
-                            </label>
+                            <Checkbox
+                              size="sm"
+                              checked={deleteLinkedIssue}
+                              onChange={setDeleteLinkedIssue}
+                              label={<span className="text-[11px] text-pink-800 dark:text-pink-300">同时删除关联问题</span>}
+                            />
+
                             <div className="flex items-center gap-1">
                               <button
                                 type="button"

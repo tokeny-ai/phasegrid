@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Checkbox } from '@tokeny/ui';
 import {
   AlertTriangle,
   ArrowRight,
@@ -369,15 +370,12 @@ export const TaskCrossDepsSection: React.FC<TaskDetailSectionProps> = ({ task, p
 
               {canWrite && confirmDeleteId === cd.id && (
                 <div className="space-y-1.5 rounded-md border border-red-200 bg-red-50/90 p-2 text-[10.5px]">
-                  <label className="flex cursor-pointer items-center gap-1.5 font-medium text-red-900">
-                    <input
-                      type="checkbox"
-                      checked={releaseConstraint}
-                      onChange={(e) => setReleaseConstraint(e.target.checked)}
-                      className="h-3 w-3 rounded border-red-300 text-red-600"
-                    />
-                    <span>同时释放后置任务自动设置的最早开始约束</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    checked={releaseConstraint}
+                    onChange={setReleaseConstraint}
+                    label={<span className="text-[10.5px] font-medium text-red-900 dark:text-red-300">同时释放后置任务自动设置的最早开始约束</span>}
+                  />
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"
@@ -453,15 +451,12 @@ export const TaskCrossDepsSection: React.FC<TaskDetailSectionProps> = ({ task, p
 
               {canWrite && confirmDeleteId === cd.id && (
                 <div className="space-y-1.5 rounded-md border border-red-200 bg-red-50/90 p-2 text-[10.5px]">
-                  <label className="flex cursor-pointer items-center gap-1.5 font-medium text-red-900">
-                    <input
-                      type="checkbox"
-                      checked={releaseConstraint}
-                      onChange={(e) => setReleaseConstraint(e.target.checked)}
-                      className="h-3 w-3 rounded border-red-300 text-red-600"
-                    />
-                    <span>同时释放后置任务自动设置的最早开始约束</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    checked={releaseConstraint}
+                    onChange={setReleaseConstraint}
+                    label={<span className="text-[10.5px] font-medium text-red-900 dark:text-red-300">同时释放后置任务自动设置的最早开始约束</span>}
+                  />
                   <div className="flex items-center justify-end gap-1.5">
                     <button
                       type="button"

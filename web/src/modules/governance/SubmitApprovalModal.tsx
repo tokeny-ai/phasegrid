@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { GitCompare, X } from 'lucide-react';
+import { Button, Checkbox, Dialog } from '@tokeny/ui';
+import { GitCompare } from 'lucide-react';
 import { SelectDropdown, type SelectOption } from '../../shared/SelectDropdown';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import type { ApprovalAction, WorkspaceProjectOption } from './types';
@@ -183,32 +184,17 @@ export const SubmitApprovalModal: React.FC<SubmitApprovalModalProps> = ({
   };
 
   return (
-    <div
-      data-testid="submit-approval-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
+      size="lg"
+      testId="submit-approval-modal"
+      title="发起审批 / 计划变更申请"
+      description="提交后将按工作空间已配置的顺序审批策略自动流转，并向审批人推送待办通知"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div>
-            <h2 className="text-sm font-bold text-slate-900">发起审批 / 计划变更申请</h2>
-            <p className="text-[11px] text-slate-500">
-              提交后将按工作空间已配置的顺序审批策略自动流转，并向审批人推送待办通知
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭弹窗"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="flex-1 space-y-3.5 overflow-y-auto px-5 py-4">
+      <form onSubmit={handleSubmit} className="space-y-3.5">
           {localError && (
             <div className="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700">
               {localError}
@@ -316,35 +302,26 @@ export const SubmitApprovalModal: React.FC<SubmitApprovalModalProps> = ({
           )}
 
           {action === 'project.complete' && (
-            <label className="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
-              <input
-                type="checkbox"
+            <div className="rounded-xl border border-line bg-subtle px-3 py-2">
+              <Checkbox
+                size="sm"
                 checked={forceComplete}
-                onChange={(e) => setForceComplete(e.target.checked)}
-                className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
+                onChange={setForceComplete}
+                label={<span className="text-xs text-fg-secondary">审批通过后若存在未完成叶任务，允许强制结项</span>}
               />
-              <span>审批通过后若存在未完成叶任务，允许强制结项</span>
-            </label>
+            </div>
           )}
 
-          <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
+          <div className="flex items-center justify-end gap-2 border-t border-line pt-3">
+            <Button size="sm" variant="secondary" onClick={onClose}>
               取消
-            </button>
-            <button
-              type="submit"
-              disabled={submitting}
-              className="h-8 cursor-pointer rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-55"
-            >
-              {submitting ? '提交中...' : '提交审批申请'}
-            </button>
+            </Button>
+            <Button size="sm" type="submit" variant="primary" loading={submitting}>
+              提交审批申请
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   );
+
 };

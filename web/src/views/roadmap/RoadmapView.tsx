@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { DatePicker, Segmented } from '@tokeny/ui';
 import {
   AlertTriangle,
   ArrowUpDown,
@@ -497,35 +498,19 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ readOnlyPortal = false
               )}
             </div>
 
-            {/* Quick Status Filter Pills */}
-            <div className="flex flex-wrap items-center gap-1 rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 text-[11px]">
-              {(
-                [
-                  { id: 'all', label: '全部', count: counts.all, accent: 'text-slate-900' },
-                  { id: 'risk', label: '预警/延期', count: counts.risk, accent: 'text-red-700' },
-                  { id: 'active', label: '推进中', count: counts.active, accent: 'text-blue-700' },
-                  { id: 'achieved', label: '已达成', count: counts.achieved, accent: 'text-emerald-700' },
-                ] as const
-              ).map((pill) => {
-                const active = statusFilter === pill.id;
-                return (
-                  <button
-                    key={pill.id}
-                    type="button"
-                    data-testid={`roadmap-filter-${pill.id}`}
-                    onClick={() => setStatusFilter(pill.id)}
-                    className={`inline-flex items-center gap-1 rounded-md px-2 py-1 font-semibold transition ${
-                      active
-                        ? `bg-white shadow-2xs ${pill.accent}`
-                        : 'text-slate-500 hover:text-slate-800'
-                    }`}
-                  >
-                    <span>{pill.label}</span>
-                    <span className="font-mono text-[10px] opacity-75">{pill.count}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Quick Status Filter Segmented */}
+            <Segmented
+              size="sm"
+              ariaLabel="里程碑状态筛选"
+              value={statusFilter}
+              onValueChange={(v) => setStatusFilter(v as 'all' | 'risk' | 'active' | 'achieved')}
+              options={[
+                { value: 'all', label: '全部', badge: counts.all, testId: 'roadmap-filter-all' },
+                { value: 'risk', label: '预警/延期', badge: counts.risk, testId: 'roadmap-filter-risk' },
+                { value: 'active', label: '推进中', badge: counts.active, testId: 'roadmap-filter-active' },
+                { value: 'achieved', label: '已达成', badge: counts.achieved, testId: 'roadmap-filter-achieved' },
+              ]}
+            />
 
             <SelectDropdown
               value={ownerFilter}
@@ -563,28 +548,19 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ readOnlyPortal = false
           </div>
 
           <div className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
-            {/* Display layout switcher */}
-            <div className="hidden items-center rounded-lg border border-slate-200 bg-slate-100/80 p-0.5 text-[11px] md:inline-flex">
-              {(
-                [
-                  { id: 'both', label: '全景' },
-                  { id: 'cards', label: '仅卡片' },
-                  { id: 'swimlanes', label: '仅时间带' },
-                ] as const
-              ).map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  onClick={() => setDisplaySection(m.id)}
-                  className={`rounded-md px-2 py-1 font-semibold transition ${
-                    displaySection === m.id
-                      ? 'bg-white text-slate-900 shadow-2xs'
-                      : 'text-slate-500 hover:text-slate-800'
-                  }`}
-                >
-                  {m.label}
-                </button>
-              ))}
+            {/* Display layout Segmented */}
+            <div className="hidden md:inline-flex">
+              <Segmented
+                size="sm"
+                ariaLabel="路线图视图形态切换"
+                value={displaySection}
+                onValueChange={(v) => setDisplaySection(v as 'both' | 'cards' | 'swimlanes')}
+                options={[
+                  { value: 'both', label: '全景' },
+                  { value: 'cards', label: '仅卡片' },
+                  { value: 'swimlanes', label: '仅时间带' },
+                ]}
+              />
             </div>
 
             {editable && (
@@ -870,24 +846,19 @@ export const RoadmapView: React.FC<RoadmapViewProps> = ({ readOnlyPortal = false
                             </div>
                             {editable && editingDateId === m.id ? (
                               <div className="mt-1 space-y-1">
-                                <input
-                                  type="date"
-                                  autoFocus
-                                  value={editingDateDraft}
-                                  onChange={(e) => setEditingDateDraft(e.target.value)}
-                                  onBlur={() => commitInlineDate(m, editingDateDraft)}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter') {
-                                      e.preventDefault();
-                                      commitInlineDate(m, editingDateDraft);
-                                    } else if (e.key === 'Escape') {
-                                      e.preventDefault();
-                                      cancelDateEditRef.current = true;
-                                      setEditingDateId(null);
+                                <DatePicker
+                                  size="sm"
+                                  ariaLabel="立项目标日期"
+                                  clearable={false}
+                                  value={editingDateDraft || null}
+                                  onChange={(iso) => {
+                                    if (iso) {
+                                      setEditingDateDraft(iso);
+                                      commitInlineDate(m, iso);
                                     }
                                   }}
-                                  className="w-full rounded border border-blue-500 bg-white px-1 py-0.5 font-mono text-[11px] font-semibold text-slate-900 outline-none"
                                 />
+
                                 <div className="flex items-center gap-1">
                                   <button
                                     type="button"

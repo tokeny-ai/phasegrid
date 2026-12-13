@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Checkbox, Segmented } from '@tokeny/ui';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -337,31 +338,17 @@ export const RAIDWorkbenchView: React.FC<WorkbenchViewProps> = ({ project }) => 
         {/* Filter Bar & View Mode Toggle */}
         <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-2xl border border-slate-200 bg-white p-2.5 shadow-2xs">
           <div className="flex flex-wrap items-center gap-2">
-            <div
-              role="tablist"
-              aria-label="RAID 类型筛选"
-              className="inline-flex items-center gap-0.5 rounded-xl bg-slate-100 p-0.5"
-            >
-              {TYPE_TABS.map((t) => {
-                const active = typeFilter === t.id;
-                return (
-                  <button
-                    key={t.id || 'all'}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => setTypeFilter(t.id)}
-                    className={`h-7 cursor-pointer rounded-lg px-2.5 text-xs font-semibold transition-colors ${
-                      active
-                        ? 'bg-white text-indigo-700 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    {t.label}
-                  </button>
-                );
-              })}
-            </div>
+            <Segmented
+              size="sm"
+              ariaLabel="RAID 类型筛选"
+              value={typeFilter || '__all__'}
+              onValueChange={(v) => setTypeFilter(v === '__all__' ? '' : (v as RAIDItemType))}
+
+              options={TYPE_TABS.map((t) => ({
+                value: t.id || '__all__',
+                label: t.label,
+              }))}
+            />
 
             <SelectDropdown
               value={statusFilter}
@@ -392,30 +379,27 @@ export const RAIDWorkbenchView: React.FC<WorkbenchViewProps> = ({ project }) => 
             </div>
           </div>
 
-          <div className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-0.5">
-            <button
-              type="button"
-              data-testid="raid-view-list"
-              onClick={() => setViewKind('list')}
-              className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold ${
-                viewKind === 'list' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
-              }`}
-            >
-              <List className="h-3.5 w-3.5" />
-              <span>清单视图</span>
-            </button>
-            <button
-              type="button"
-              data-testid="raid-view-matrix"
-              onClick={() => setViewKind('matrix')}
-              className={`inline-flex h-7 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-semibold ${
-                viewKind === 'matrix' ? 'bg-white text-indigo-700 shadow-2xs' : 'text-slate-600'
-              }`}
-            >
-              <Grid3X3 className="h-3.5 w-3.5" />
-              <span>5×5 热力矩阵</span>
-            </button>
-          </div>
+          <Segmented
+            size="sm"
+            ariaLabel="RAID 展示模式"
+            value={viewKind}
+            onValueChange={(v) => setViewKind(v as 'list' | 'matrix')}
+            options={[
+              {
+                value: 'list',
+                label: '清单视图',
+                icon: <List className="h-3.5 w-3.5" />,
+                testId: 'raid-view-list',
+              },
+              {
+                value: 'matrix',
+                label: '5×5 热力矩阵',
+                icon: <Grid3X3 className="h-3.5 w-3.5" />,
+                testId: 'raid-view-matrix',
+              },
+            ]}
+          />
+
         </div>
 
         {error && (
@@ -617,15 +601,13 @@ export const RAIDWorkbenchView: React.FC<WorkbenchViewProps> = ({ project }) => 
                                   </span>
                                 ) : isConfirming && confirmAction.kind === 'revertEscalate' ? (
                                   <span className="inline-flex flex-wrap items-center gap-1.5 rounded-md border border-pink-200 bg-pink-50 px-2 py-1 text-[11px]">
-                                    <label className="inline-flex cursor-pointer items-center gap-1 text-pink-900">
-                                      <input
-                                        type="checkbox"
-                                        checked={deleteLinkedIssue}
-                                        onChange={(e) => setDeleteLinkedIssue(e.target.checked)}
-                                        className="h-3 w-3 rounded border-pink-300 text-pink-600"
-                                      />
-                                      <span>同时删除关联问题</span>
-                                    </label>
+                                    <Checkbox
+                                      size="sm"
+                                      checked={deleteLinkedIssue}
+                                      onChange={setDeleteLinkedIssue}
+                                      label={<span className="text-[11px] text-pink-900 dark:text-pink-300">同时删除关联问题</span>}
+                                    />
+
                                     <button
                                       type="button"
                                       disabled={busy}

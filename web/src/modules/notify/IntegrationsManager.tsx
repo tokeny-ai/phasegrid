@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Button, Checkbox, Dialog, Switch } from '@tokeny/ui';
 import {
   CheckCircle2,
   ChevronDown,
@@ -538,24 +538,15 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                   {/* Actions */}
                   <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                     {canManage && (
-                      <button
-                        type="button"
-                        role="switch"
-                        aria-checked={item.enabled}
-                        aria-label={item.enabled ? '停用集成' : '启用集成'}
-                        disabled={togglingId === item.id}
-                        onClick={() => void handleToggleEnabled(item)}
-                        className={`relative inline-flex h-5 w-9 cursor-pointer items-center rounded-full transition-colors disabled:opacity-50 ${
-                          item.enabled ? 'bg-indigo-600' : 'bg-slate-300'
-                        }`}
-                      >
-                        <span
-                          className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                            item.enabled ? 'translate-x-4.5' : 'translate-x-0.5'
-                          }`}
-                        />
-                      </button>
+                      <Switch
+                        size="sm"
+                        checked={item.enabled}
+                        loading={togglingId === item.id}
+                        ariaLabel={item.enabled ? '停用集成' : '启用集成'}
+                        onChange={() => void handleToggleEnabled(item)}
+                      />
                     )}
+
 
                     {canManage && (
                       <button
@@ -631,39 +622,37 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
       )}
 
       {/* Create / Edit Integration Modal */}
-      {editorOpen &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            onClick={() => setEditorOpen(false)}
-            className="tk-modal-backdrop fixed inset-0 z-[115] flex items-center justify-center p-4"
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label={editingItem ? '编辑推送集成' : '新增推送集成'}
-              data-testid="integration-editor-modal"
-              onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[88vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      <Dialog
+        open={editorOpen}
+        onOpenChange={(next) => {
+          if (!next) setEditorOpen(false);
+        }}
+        size="lg"
+        testId="integration-editor-modal"
+        title={
+          <span className="inline-flex items-center gap-2">
+            <Webhook className="h-4 w-4 text-brand" />
+            <span>{editingItem ? '编辑推送集成' : '新增群机器人 / Webhook'}</span>
+          </span>
+        }
+        footer={
+          <>
+            <Button size="sm" variant="secondary" onClick={() => setEditorOpen(false)}>
+              取消
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              loading={submitting}
+              data-testid="integration-save-btn"
+              onClick={() => void handleSaveEditor()}
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-                <div className="flex items-center gap-2">
-                  <Webhook className="h-4 w-4 text-indigo-600" />
-                  <h2 className="text-sm font-bold text-slate-900">
-                    {editingItem ? '编辑推送集成' : '新增群机器人 / Webhook'}
-                  </h2>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setEditorOpen(false)}
-                  aria-label="关闭"
-                  className="tk-icon-btn"
-                >
-                  <X size={16} />
-                </button>
-              </div>
-
-              <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+              {editingItem ? '保存更改' : '创建集成'}
+            </Button>
+          </>
+        }
+      >
+        <div className="space-y-4 text-xs">
                 {formError && (
                   <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">
                     {formError}
@@ -736,16 +725,15 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                       </label>
                       {editingItem?.hasSecret && (
                         <label className="inline-flex cursor-pointer items-center gap-1 text-[11px] text-slate-500">
-                          <input
-                            type="checkbox"
+                          <Checkbox
+                            size="sm"
                             checked={clearSecret}
-                            onChange={(e) => {
-                              setClearSecret(e.target.checked);
-                              if (e.target.checked) setFormSecret('');
+                            onChange={(checked) => {
+                              setClearSecret(checked);
+                              if (checked) setFormSecret('');
                             }}
-                            className="accent-red-600"
+                            label={<span className="text-[11px] font-medium text-red-600 dark:text-red-400">清除已有密钥</span>}
                           />
-                          清除已有密钥
                         </label>
                       )}
                     </div>
@@ -779,15 +767,12 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="font-semibold text-slate-700">订阅事件范围</span>
-                    <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-indigo-700">
-                      <input
-                        type="checkbox"
-                        checked={formAllEvents}
-                        onChange={(e) => setFormAllEvents(e.target.checked)}
-                        className="h-3.5 w-3.5 accent-indigo-600"
-                      />
-                      <span>订阅全部事件 (*)</span>
-                    </label>
+                    <Checkbox
+                      size="sm"
+                      checked={formAllEvents}
+                      onChange={setFormAllEvents}
+                      label={<span className="text-xs font-medium text-brand">订阅全部事件 (*)</span>}
+                    />
                   </div>
 
                   {!formAllEvents && (
@@ -807,11 +792,11 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                                   }`}
                                 >
-                                  <input
-                                    type="checkbox"
+                                  <Checkbox
+                                    size="sm"
                                     checked={checked}
                                     onChange={() => handleToggleEvent(ev.type)}
-                                    className="h-3.5 w-3.5 shrink-0 accent-indigo-600"
+                                    ariaLabel={ev.label}
                                   />
                                   <span className="min-w-0 flex-1 truncate text-[11px]">
                                     <span className="font-medium">{ev.label}</span>
@@ -828,76 +813,33 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                     </div>
                   )}
                 </div>
-              </div>
-
-              <div className="flex shrink-0 items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
-                <button
-                  type="button"
-                  onClick={() => setEditorOpen(false)}
-                  className="rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-                >
-                  取消
-                </button>
-                <button
-                  type="button"
-                  disabled={submitting}
-                  onClick={() => void handleSaveEditor()}
-                  data-testid="integration-save-btn"
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-                >
-                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                  <span>{editingItem ? '保存更改' : '创建集成'}</span>
-                </button>
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+        </div>
+      </Dialog>
 
       {/* Delivery Logs Modal */}
-      {logsTarget &&
-        typeof document !== 'undefined' &&
-        createPortal(
-          <div
-            onClick={() => setLogsTarget(null)}
-            className="tk-modal-backdrop fixed inset-0 z-[115] flex items-center justify-center p-4"
-          >
-            <div
-              role="dialog"
-              aria-modal="true"
-              aria-label="Webhook 投递日志"
-              data-testid="integration-deliveries-modal"
-              onClick={(e) => e.stopPropagation()}
-              className="flex max-h-[86vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
+      <Dialog
+        open={Boolean(logsTarget)}
+        onOpenChange={(next) => {
+          if (!next) setLogsTarget(null);
+        }}
+        size="lg"
+        testId="integration-deliveries-modal"
+        title={logsTarget ? `投递日志 · ${logsTarget.name}` : 'Webhook 投递日志'}
+        description={logsTarget?.targetUrl}
+        headerExtra={
+          logsTarget ? (
+            <button
+              type="button"
+              onClick={() => void openDeliveriesModal(logsTarget)}
+              aria-label="刷新日志"
+              className="tk-icon-btn"
             >
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-3.5">
-                <div>
-                  <h2 className="text-sm font-bold text-slate-900">
-                    投递日志 · {logsTarget.name}
-                  </h2>
-                  <p className="font-mono text-[11px] text-slate-500">{logsTarget.targetUrl}</p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <button
-                    type="button"
-                    onClick={() => void openDeliveriesModal(logsTarget)}
-                    aria-label="刷新日志"
-                    className="tk-icon-btn"
-                  >
-                    <RefreshCw size={14} className={logsLoading ? 'animate-spin' : ''} />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setLogsTarget(null)}
-                    aria-label="关闭"
-                    className="tk-icon-btn"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              </div>
-
-              <div className="min-h-0 flex-1 overflow-y-auto p-4 text-xs">
+              <RefreshCw size={14} className={logsLoading ? 'animate-spin' : ''} />
+            </button>
+          ) : undefined
+        }
+      >
+        <div className="text-xs">
                 {logsError && (
                   <div className="mb-3 rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">
                     {logsError}
@@ -962,10 +904,11 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                               <span className="text-[10px] text-slate-400 tabular-nums">
                                 {formatDateTime(dlv.updatedAtMs)}
                               </span>
-                              {canManage && (() => {
+                              {canManage && logsTarget && (() => {
                                 const liveIntegration =
                                   integrations.find((x) => x.id === logsTarget.id) ?? logsTarget;
                                 const isDisabledIntegration = !liveIntegration.enabled;
+
                                 const isAlreadySuccess = dlv.status === 'success';
                                 const disableRedeliver =
                                   redeliveringId === dlv.id ||
@@ -1030,13 +973,11 @@ export const IntegrationsManager: React.FC<IntegrationsManagerProps> = ({
                     })}
                   </div>
                 )}
-              </div>
-            </div>
-          </div>,
-          document.body
-        )}
+        </div>
+      </Dialog>
     </div>
   );
+
 };
 
 export const ProjectIntegrationsSection: React.FC<ProjectSettingsSectionProps> = ({ project }) => (

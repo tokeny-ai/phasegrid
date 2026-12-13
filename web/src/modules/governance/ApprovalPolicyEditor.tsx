@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Checkbox, Switch } from '@tokeny/ui';
 import { AlertTriangle, Check, Plus, Save, Shield, Trash2, X } from 'lucide-react';
 import { SelectDropdown, type SelectOption } from '../../shared/SelectDropdown';
 import { projectStore } from '../../store/projectStore';
@@ -182,24 +183,15 @@ export const ApprovalPolicyEditor: React.FC<ApprovalPolicyEditorProps> = ({
               </div>
 
               <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  role="switch"
-                  aria-checked={draft.enabled}
+                <Switch
+                  size="sm"
+                  checked={draft.enabled}
                   disabled={!canEdit}
-                  onClick={() =>
-                    patchPolicy(pol.action, (cur) => ({ ...cur, enabled: !cur.enabled }))
+                  ariaLabel={`启用 ${meta.label} 审批策略`}
+                  onChange={(next) =>
+                    patchPolicy(pol.action, (cur) => ({ ...cur, enabled: next }))
                   }
-                  className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-50 ${
-                    draft.enabled ? 'bg-indigo-600' : 'bg-slate-300'
-                  }`}
-                >
-                  <span
-                    className={`inline-block h-4.5 w-4.5 transform rounded-full bg-white shadow-xs transition-transform ${
-                      draft.enabled ? 'translate-x-5.5' : 'translate-x-1'
-                    }`}
-                  />
-                </button>
+                />
 
                 {canEdit && (
                   <button
@@ -222,15 +214,13 @@ export const ApprovalPolicyEditor: React.FC<ApprovalPolicyEditorProps> = ({
                     <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
                     <span>确认停用「{meta.label}」审批策略？停用后该操作将直通执行。</span>
                   </div>
-                  <label className="inline-flex cursor-pointer items-center gap-1.5 text-[11px] font-medium text-amber-800">
-                    <input
-                      type="checkbox"
-                      checked={cancelPendingOnDisable}
-                      onChange={(e) => setCancelPendingOnDisable(e.target.checked)}
-                      className="h-3.5 w-3.5 rounded border-amber-300 text-amber-600"
-                    />
-                    <span>同时撤销该策略下所有待审批申请</span>
-                  </label>
+                  <Checkbox
+                    size="sm"
+                    checked={cancelPendingOnDisable}
+                    onChange={setCancelPendingOnDisable}
+                    label={<span className="text-[11px] font-medium text-amber-800 dark:text-amber-300">同时撤销该策略下所有待审批申请</span>}
+                  />
+
                 </div>
                 <div className="flex items-center gap-1.5">
                   <button

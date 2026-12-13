@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+import { Drawer, Segmented } from '@tokeny/ui';
 import {
   Bell,
   Check,
@@ -251,104 +251,81 @@ export const NotificationBellSlot: React.FC<TopbarSlotProps> = ({ surface }) => 
 
   const badgeText = formatUnreadBadge(unreadCount);
 
-  const drawerPortal =
-    drawerOpen && typeof document !== 'undefined'
-      ? createPortal(
-          <div
-            onClick={closeDrawer}
-            className="fixed inset-0 z-[95] flex justify-end bg-slate-900/20 backdrop-blur-[1px]"
-          >
-            <aside
-              role="dialog"
-              aria-modal="true"
-              aria-label="通知中心"
-              data-testid="notify-drawer"
-              onClick={(e) => e.stopPropagation()}
-              className="flex h-full w-full max-w-[400px] flex-col border-l border-slate-200 bg-white shadow-2xl"
+  const drawerPortal = (
+    <Drawer
+      open={drawerOpen}
+      onOpenChange={(next) => {
+        if (!next) closeDrawer();
+      }}
+      side="right"
+      size="md"
+      title={
+        <span className="inline-flex items-center gap-2 whitespace-nowrap">
+          <Bell className="h-4 w-4 shrink-0 text-brand" />
+          <span>通知中心</span>
+          {unreadCount > 0 && (
+            <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white tabular-nums">
+              {badgeText}
+            </span>
+          )}
+        </span>
+      }
+      extra={
+        <div className="flex items-center gap-1">
+          {online && unreadCount > 0 && (
+            <button
+              type="button"
+              disabled={markingAll}
+              onClick={() => void handleMarkAllRead()}
+              data-testid="notify-read-all-btn"
+              title="全部标为已读"
+              className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-brand hover:bg-brand-soft disabled:opacity-50"
             >
-              {/* Drawer Header */}
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/90 px-4 py-3">
-                <div className="flex items-center gap-2">
-                  <Bell className="h-4 w-4 text-indigo-600" />
-                  <h2 className="text-sm font-bold text-slate-900">通知中心</h2>
-                  {unreadCount > 0 && (
-                    <span className="rounded-full bg-red-500 px-1.5 py-0.5 text-[10px] leading-none font-bold text-white tabular-nums">
-                      {badgeText}
-                    </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-1">
-                  {online && unreadCount > 0 && (
-                    <button
-                      type="button"
-                      disabled={markingAll}
-                      onClick={() => void handleMarkAllRead()}
-                      data-testid="notify-read-all-btn"
-                      title="全部标为已读"
-                      className="inline-flex cursor-pointer items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-indigo-600 hover:bg-indigo-50 disabled:opacity-50"
-                    >
-                      <CheckCheck className="h-3.5 w-3.5" />
-                      <span>全部已读</span>
-                    </button>
-                  )}
-                  {online && (
-                    <button
-                      type="button"
-                      onClick={() => void loadNotifications(tab)}
-                      title="刷新通知"
-                      aria-label="刷新通知"
-                      className="tk-icon-btn"
-                    >
-                      <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
-                    </button>
-                  )}
-                  {online && (
-                    <button
-                      type="button"
-                      onClick={() => setPrefsOpen(true)}
-                      data-testid="notify-open-prefs-btn"
-                      title="通知偏好与免打扰设置"
-                      aria-label="通知偏好设置"
-                      className="tk-icon-btn"
-                    >
-                      <Settings size={15} />
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={closeDrawer}
-                    aria-label="关闭通知中心"
-                    className="tk-icon-btn"
-                  >
-                    <X size={16} />
-                  </button>
-                </div>
-              </div>
-
+              <CheckCheck className="h-3.5 w-3.5" />
+              <span>全部已读</span>
+            </button>
+          )}
+          {online && (
+            <button
+              type="button"
+              onClick={() => void loadNotifications(tab)}
+              title="刷新通知"
+              aria-label="刷新通知"
+              className="tk-icon-btn"
+            >
+              <RefreshCw size={14} className={loading ? 'animate-spin' : ''} />
+            </button>
+          )}
+          {online && (
+            <button
+              type="button"
+              onClick={() => setPrefsOpen(true)}
+              data-testid="notify-open-prefs-btn"
+              title="通知偏好与免打扰设置"
+              aria-label="通知偏好设置"
+              className="tk-icon-btn"
+            >
+              <Settings size={15} />
+            </button>
+          )}
+        </div>
+      }
+    >
+      <div data-testid="notify-drawer" className="-mx-5 -my-4 flex h-full flex-col">
               {/* Filter Tabs */}
-              <div className="flex shrink-0 items-center justify-between border-b border-slate-200 px-4 py-2">
-                <div role="tablist" aria-label="通知分类筛选" className="flex items-center gap-1">
-                  {TABS.map((t) => {
-                    const active = tab === t.id;
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        role="tab"
-                        aria-selected={active}
-                        data-testid={`notify-tab-${t.id}`}
-                        onClick={() => setTab(t.id)}
-                        className={`cursor-pointer rounded-lg px-2.5 py-1 text-xs font-medium transition-colors ${
-                          active
-                            ? 'bg-indigo-50 font-semibold text-indigo-700'
-                            : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                        }`}
-                      >
-                        {t.label}
-                      </button>
-                    );
-                  })}
-                </div>
+              <div className="flex shrink-0 items-center justify-between border-b border-line px-4 py-2">
+                <Segmented
+                  size="sm"
+                  ariaLabel="通知分类筛选"
+                  value={tab}
+                  onValueChange={(v) => setTab(v as NotificationTab)}
+
+                  options={TABS.map((t) => ({
+                    value: t.id,
+                    label: t.label,
+                    testId: `notify-tab-${t.id}`,
+                  }))}
+                />
                 {online && (
                   <span
                     title={streamMode === 'sse' ? '实时推送已连接' : '30 秒自动轮询同步中'}
@@ -445,9 +422,12 @@ export const NotificationBellSlot: React.FC<TopbarSlotProps> = ({ surface }) => 
                               handleClickItem(item);
                             }
                           }}
-                          className={`group relative flex cursor-pointer items-start gap-2.5 px-4 py-3 transition-colors hover:bg-slate-50 ${
-                            item.isRead ? 'bg-white' : 'bg-indigo-50/35'
+                          className={`group relative flex cursor-pointer items-start gap-2.5 px-4 py-3 transition-colors hover:bg-subtle ${
+                            item.isRead
+                              ? 'bg-surface'
+                              : 'bg-indigo-50/45 dark:bg-brand/10'
                           }`}
+
                         >
                           <span
                             className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${
@@ -514,11 +494,9 @@ export const NotificationBellSlot: React.FC<TopbarSlotProps> = ({ surface }) => 
                   </div>
                 )}
               </div>
-            </aside>
-          </div>,
-          document.body
-        )
-      : null;
+      </div>
+    </Drawer>
+  );
 
   return (
     <>

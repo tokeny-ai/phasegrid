@@ -46,8 +46,10 @@ import {
   BottomNavigationBar,
   IconButton,
   NavigationRail,
+  Segmented,
   useWindowSizeClass,
 } from '@tokeny/ui';
+
 import {
   PhaseGridThemeToggle,
   TokenyAppSwitcher,
@@ -1109,26 +1111,27 @@ export const WorkspacePage: React.FC<WorkspacePageProps> = ({
                     ]}
                   />
 
-                  <div className="tk-seg-group">
-                    <button
-                      type="button"
-                      title="网格视图"
-                      aria-label="网格视图"
-                      onClick={() => setDisplayMode('grid')}
-                      className={`tk-seg-btn !px-2 ${displayMode === 'grid' ? 'active' : ''}`}
-                    >
-                      <LayoutGrid className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      title="列表视图"
-                      aria-label="列表视图"
-                      onClick={() => setDisplayMode('list')}
-                      className={`tk-seg-btn !px-2 ${displayMode === 'list' ? 'active' : ''}`}
-                    >
-                      <LayoutList className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
+                  <Segmented
+                    size="sm"
+                    ariaLabel="视图布局切换"
+                    value={displayMode}
+                    onValueChange={(v) => setDisplayMode(v as 'grid' | 'list')}
+                    options={[
+                      {
+                        value: 'grid',
+                        icon: <LayoutGrid className="h-3.5 w-3.5" />,
+                        title: '网格视图',
+                        ariaLabel: '网格视图',
+                      },
+                      {
+                        value: 'list',
+                        icon: <LayoutList className="h-3.5 w-3.5" />,
+                        title: '列表视图',
+                        ariaLabel: '列表视图',
+                      },
+                    ]}
+                  />
+
 
                   <button
                     type="button"

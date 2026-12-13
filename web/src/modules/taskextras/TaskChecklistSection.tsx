@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { DatePicker, Switch } from '@tokeny/ui';
 import {
   ArrowDown,
   ArrowUp,
   BookmarkPlus,
-  Calendar,
   Check,
+
   Loader2,
   Plus,
   Trash2,
@@ -306,24 +307,14 @@ export const TaskChecklistSection: React.FC<TaskDetailSectionProps> = ({ task, p
                 : '勾选清单项时自动按完成比例同步任务完成度'
             }
           >
-            <button
-              type="button"
-              role="switch"
-              aria-checked={driveProgress}
-              aria-label="进度由清单驱动"
-              data-testid="checklist-drive-progress-switch"
+            <Switch
+              size="sm"
+              checked={driveProgress}
+              ariaLabel="进度由清单驱动"
+              testId="checklist-drive-progress-switch"
               disabled={!canWrite || task.isSummary}
-              onClick={() => void handleToggleDriveProgress()}
-              className={`relative inline-flex h-4 w-7 shrink-0 cursor-pointer items-center rounded-full transition-colors disabled:cursor-not-allowed disabled:opacity-45 ${
-                driveProgress ? 'bg-indigo-600' : 'bg-slate-300'
-              }`}
-            >
-              <span
-                className={`inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform ${
-                  driveProgress ? 'translate-x-3.5' : 'translate-x-0.5'
-                }`}
-              />
-            </button>
+              onChange={() => void handleToggleDriveProgress()}
+            />
             <span>进度由清单驱动</span>
           </label>
           {loading && <Loader2 className="h-3 w-3 animate-spin text-slate-400" />}
@@ -484,32 +475,22 @@ export const TaskChecklistSection: React.FC<TaskDetailSectionProps> = ({ task, p
                         options={assigneeOptions}
                       />
 
-                      <div className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-1.5 py-0.5 text-[10.5px] text-slate-600">
-                        <Calendar className="h-3 w-3 shrink-0 text-slate-400" />
-                        <input
-                          type="date"
-                          aria-label="清单项到期日"
+                      <div className="w-[152px]">
+                        <DatePicker
+                          size="sm"
+                          ariaLabel="清单项到期日"
+                          placeholder="到期日"
                           disabled={!canWrite || isBusy}
-                          value={item.dueSlot !== undefined ? slotToIsoDate(item.dueSlot) : ''}
-                          onChange={(e) => {
-                            const raw = e.target.value;
+                          clearable={canWrite}
+                          value={item.dueSlot !== undefined ? slotToIsoDate(item.dueSlot) : null}
+                          onChange={(iso) =>
                             void handlePatchItem(item, {
-                              dueSlot: raw ? parseIsoDateToSlot(raw, 'PM') : null,
-                            });
-                          }}
-                          className="w-[104px] bg-transparent text-[10.5px] text-slate-700 outline-none disabled:cursor-not-allowed"
+                              dueSlot: iso ? parseIsoDateToSlot(iso, 'PM') : null,
+                            })
+                          }
                         />
-                        {item.dueSlot !== undefined && canWrite && (
-                          <button
-                            type="button"
-                            title="清除到期日"
-                            onClick={() => void handlePatchItem(item, { dueSlot: null })}
-                            className="cursor-pointer text-slate-400 hover:text-slate-700"
-                          >
-                            <X className="h-2.5 w-2.5" />
-                          </button>
-                        )}
                       </div>
+
                     </div>
                   </div>
 

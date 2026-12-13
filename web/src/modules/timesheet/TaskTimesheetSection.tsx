@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DatePicker } from '@tokeny/ui';
 import { AlertTriangle, Clock, Loader2, Plus, Trash2 } from 'lucide-react';
 import type { TaskDetailSectionProps } from '../registry';
 import { useModuleApi } from '../useModuleApi';
@@ -144,13 +145,17 @@ export const TaskTimesheetSection: React.FC<TaskDetailSectionProps> = ({ task, p
           className="space-y-1.5 rounded-lg border border-dashed border-slate-300 bg-white p-2"
         >
           <div className="flex items-center gap-1.5">
-            <input
-              type="date"
-              aria-label="工时日期"
-              value={workDate}
-              onChange={(e) => setWorkDate(e.target.value)}
-              className="h-7 w-[116px] shrink-0 rounded border border-slate-200 px-1.5 font-mono text-[11px] text-slate-700 outline-none focus:border-indigo-500"
-            />
+            <div className="w-[144px] shrink-0">
+              <DatePicker
+                size="sm"
+                ariaLabel="工时日期"
+                clearable={false}
+                value={workDate || null}
+                onChange={(iso) => {
+                  if (iso) setWorkDate(iso);
+                }}
+              />
+            </div>
             <input
               type="text"
               inputMode="decimal"

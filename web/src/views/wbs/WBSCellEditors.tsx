@@ -17,7 +17,7 @@ import {
   slotToIsoDate,
 } from '../../calendar/bitsetCalendar';
 import { useEscapeLayer } from '../../shared/escapeStack';
-import { ProSlider } from '@tokeny/ui';
+import { DatePicker, ProSlider } from '@tokeny/ui';
 import { SelectDropdown } from '../../shared/SelectDropdown';
 import { toSafeExternalHref } from '../../shared/security';
 import { projectStore } from '../../store/projectStore';
@@ -187,12 +187,13 @@ export const ScheduleCellPopover: React.FC<{
             <Calendar className="h-3 w-3 text-indigo-600" />
             最早开始日期（不早于）
           </label>
-          <input
-            type="date"
-            value={dateVal}
-            onChange={(e) => setDateVal(e.target.value)}
-            className="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-mono text-xs text-slate-800 outline-none focus:border-indigo-500"
+          <DatePicker
+            size="sm"
+            ariaLabel="最早开始日期"
+            value={dateVal || null}
+            onChange={(iso) => setDateVal(iso ?? '')}
           />
+
         </div>
 
         <div className="flex items-center justify-between gap-2 pt-1">

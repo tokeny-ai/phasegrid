@@ -550,44 +550,6 @@
   background: #f59e0b;
 }
 
-.tk-seg-group {
-  height: 32px;
-  padding: 2px;
-  border-radius: 8px;
-  background: var(--tk-bg-muted);
-  border: 1px solid rgba(226, 232, 240, 0.85);
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.tk-seg-btn {
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 6px;
-  border: none;
-  background: transparent;
-  color: var(--tk-text-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  cursor: pointer;
-  white-space: nowrap;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.tk-seg-btn:hover {
-  color: var(--tk-text);
-}
-
-.tk-seg-btn.active {
-  background: #ffffff;
-  color: var(--tk-text);
-  font-weight: 600;
-  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.06);
-}
 
 .tk-btn-outline {
   height: 32px;
@@ -1087,18 +1049,6 @@
   color: #ffffff;
 }
 
-.dark .tk-seg-group,
-[data-theme="dark"] .tk-seg-group {
-  background: #171b29;
-  border-color: var(--tk-border);
-}
-
-.dark .tk-seg-btn.active,
-[data-theme="dark"] .tk-seg-btn.active {
-  background: #252b3f;
-  color: #ffffff;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
-}
 
 .dark .tk-credits-pill,
 [data-theme="dark"] .tk-credits-pill {

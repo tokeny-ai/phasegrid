@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { DatePicker } from '@tokeny/ui';
 import {
   AlertTriangle,
   Download,
@@ -121,22 +122,31 @@ export const StatsTimesheetTab: React.FC<StatsTimesheetTabProps> = ({ workspaceI
       <div className="flex flex-wrap items-center justify-between gap-2.5 rounded-xl border border-slate-200/90 bg-white px-4 py-3 shadow-2xs">
         <div className="flex flex-wrap items-center gap-2">
           <div className="flex items-center gap-1.5 text-xs">
-            <input
-              type="date"
-              aria-label="开始日期"
-              value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2 font-mono text-xs text-slate-700 outline-none focus:border-indigo-500"
-            />
-            <span className="text-slate-400">至</span>
-            <input
-              type="date"
-              aria-label="结束日期"
-              value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2 font-mono text-xs text-slate-700 outline-none focus:border-indigo-500"
-            />
+            <div className="w-[152px]">
+              <DatePicker
+                size="sm"
+                ariaLabel="开始日期"
+                clearable={false}
+                value={fromDate || null}
+                onChange={(iso) => {
+                  if (iso) setFromDate(iso);
+                }}
+              />
+            </div>
+            <span className="text-fg-muted">至</span>
+            <div className="w-[152px]">
+              <DatePicker
+                size="sm"
+                ariaLabel="结束日期"
+                clearable={false}
+                value={toDate || null}
+                onChange={(iso) => {
+                  if (iso) setToDate(iso);
+                }}
+              />
+            </div>
           </div>
+
 
           <div className="hidden items-center gap-1 md:inline-flex">
             {[

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { DatePicker } from '@tokeny/ui';
 import { CalendarClock, Clock, RotateCcw, Save } from 'lucide-react';
 import {
   formatEndSlotInclusive,
@@ -241,14 +242,15 @@ export const ActualDatesSection: React.FC<TaskDetailSectionProps> = ({ task, pro
               )}
             </div>
             <div className="flex items-center gap-1.5">
-              <input
-                type="date"
-                disabled={!canWrite || offline || saving}
-                value={startDate}
-                onChange={(e) => setStartDate(e.target.value)}
-                aria-label="实际开始日期"
-                className="h-8 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-600 disabled:bg-slate-50"
-              />
+              <div className="min-w-0 flex-1">
+                <DatePicker
+                  size="sm"
+                  ariaLabel="实际开始日期"
+                  disabled={!canWrite || offline || saving}
+                  value={startDate || null}
+                  onChange={(iso) => setStartDate(iso ?? '')}
+                />
+              </div>
               <SelectDropdown
                 disabled={!canWrite || offline || saving || !startDate}
                 value={startHalf}
@@ -289,14 +291,16 @@ export const ActualDatesSection: React.FC<TaskDetailSectionProps> = ({ task, pro
               )}
             </div>
             <div className="flex items-center gap-1.5">
-              <input
-                type="date"
-                disabled={!canWrite || offline || saving}
-                value={endDate}
-                onChange={(e) => setEndDate(e.target.value)}
-                aria-label="实际完成日期"
-                className="h-8 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-800 outline-none focus:border-indigo-600 disabled:bg-slate-50"
-              />
+              <div className="min-w-0 flex-1">
+                <DatePicker
+                  size="sm"
+                  ariaLabel="实际完成日期"
+                  disabled={!canWrite || offline || saving}
+                  value={endDate || null}
+                  onChange={(iso) => setEndDate(iso ?? '')}
+                />
+              </div>
+
               <SelectDropdown
                 disabled={!canWrite || offline || saving || !endDate}
                 value={endHalf}

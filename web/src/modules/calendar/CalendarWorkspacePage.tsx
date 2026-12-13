@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Checkbox } from '@tokeny/ui';
 import {
   CalendarDays,
   Check,
@@ -126,15 +127,13 @@ const CreateCalendarForm: React.FC<CreateCalendarFormProps> = ({ calendars, onCr
         <span className="mb-1 block font-semibold text-slate-700">每周工作日</span>
         <WorkweekToggles mask={mask} onChange={setMask} disabled={submitting} />
       </div>
-      <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-slate-600">
-        <input
-          type="checkbox"
-          checked={setAsDefault}
-          onChange={(e) => setSetAsDefault(e.target.checked)}
-          className="h-3.5 w-3.5 rounded border-slate-300 text-indigo-600"
-        />
-        设为新项目默认日历
-      </label>
+      <Checkbox
+        size="sm"
+        checked={setAsDefault}
+        onChange={setSetAsDefault}
+        label={<span className="text-xs text-fg-secondary">设为新项目默认日历</span>}
+      />
+
       <div className="flex items-center justify-end gap-2 border-t border-slate-100 pt-3">
         {error && <span className="mr-auto text-[11px] text-rose-600">{error}</span>}
         <button

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Switch } from '@tokeny/ui';
 import { CalendarClock, Loader2, Repeat, Save, Trash2 } from 'lucide-react';
 import { dayIdxToCivil, slotToIsoDate } from '../../calendar/bitsetCalendar';
 import { SelectDropdown } from '../../shared/SelectDropdown';
@@ -239,23 +240,13 @@ export const TaskRecurrenceSection: React.FC<TaskDetailSectionProps> = ({ task, 
         </div>
         <div className="flex shrink-0 items-center gap-1.5">
           {loading && <Loader2 className="h-3 w-3 animate-spin text-slate-400" />}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={enabled}
-            aria-label="启用重复规则"
+          <Switch
+            size="sm"
+            checked={enabled}
+            ariaLabel="启用重复规则"
             disabled={!canWrite || togglingEnabled || saving}
-            onClick={() => void handleToggleEnabled()}
-            className={`relative inline-flex h-4 w-7 cursor-pointer items-center rounded-full transition-colors disabled:opacity-45 ${
-              enabled ? 'bg-indigo-600' : 'bg-slate-300'
-            }`}
-          >
-            <span
-              className={`inline-block h-3 w-3 rounded-full bg-white shadow-xs transition-transform ${
-                enabled ? 'translate-x-3.5' : 'translate-x-0.5'
-              }`}
-            />
-          </button>
+            onChange={() => void handleToggleEnabled()}
+          />
         </div>
       </div>
 

@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import {
   Kanban,
   Layers,
@@ -263,34 +264,23 @@ export const SprintWorkbenchView: React.FC<WorkbenchViewProps> = ({ project }) =
             <span>敏捷迭代</span>
           </div>
 
-          <div
-            role="tablist"
-            aria-label="敏捷迭代子视图"
-            className="inline-flex rounded-lg border border-slate-200/90 bg-slate-100/80 p-0.5 text-xs"
-          >
-            {SUB_TABS.map((tab) => {
+          <Segmented
+            size="sm"
+            ariaLabel="敏捷迭代子视图"
+            value={subTab}
+            onValueChange={(v) => setSubTab(v as AgileSubTab)}
+
+            options={SUB_TABS.map((tab) => {
               const Icon = tab.icon;
-              const active = subTab === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  data-testid={`agile-subtab-${tab.id}`}
-                  onClick={() => setSubTab(tab.id)}
-                  className={`inline-flex cursor-pointer items-center gap-1.5 rounded-md px-3 py-1 font-semibold transition-all ${
-                    active
-                      ? 'bg-white text-indigo-700 shadow-2xs'
-                      : 'text-slate-600 hover:text-slate-900'
-                  }`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                  <span>{tab.label}</span>
-                </button>
-              );
+              return {
+                value: tab.id,
+                label: tab.label,
+                icon: <Icon className="h-3.5 w-3.5" />,
+                testId: `agile-subtab-${tab.id}`,
+              };
             })}
-          </div>
+          />
+
         </div>
 
         <div className="flex items-center gap-2">

@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
+import { Button, Dialog } from '@tokeny/ui';
 import {
   ArrowDown,
   ArrowUp,
@@ -460,35 +461,18 @@ export const WBSCustomColumnModal: React.FC<WBSCustomColumnModalProps> = ({
     if (ok) onClose();
   };
 
-  return createPortal(
-    <div
-      onClick={onClose}
-      className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-900/40 p-4 backdrop-blur-xs"
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="md"
+      title={isEdit ? '编辑自定义字段列' : '新增 WBS 多维字段列'}
+      description={`支持表格单元格内直接录入与切换，自动同步至项目云端配置（当前 ${existingCount}/20）`}
     >
-      <form
-        onClick={(e) => e.stopPropagation()}
-        onSubmit={handleSubmit}
-        className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white text-xs shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-100 bg-slate-50/80 px-5 py-3.5">
-          <div>
-            <h3 className="text-sm font-bold text-slate-900">
-              {isEdit ? '编辑自定义字段列' : '新增 WBS 多维字段列'}
-            </h3>
-            <p className="mt-0.5 text-[11px] text-slate-500">
-              支持表格单元格内直接录入与切换，自动同步至项目云端配置（当前 {existingCount}/20）
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <div className="space-y-4 p-5">
+      <form onSubmit={handleSubmit} className="space-y-4 text-xs">
+        <div className="space-y-4">
           {/* Column title */}
           <div>
             <label className="mb-1.5 block font-semibold text-slate-700">字段标题</label>
@@ -691,24 +675,15 @@ export const WBSCustomColumnModal: React.FC<WBSCustomColumnModalProps> = ({
             )}
           </div>
           <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-xl border border-slate-200 bg-white px-4 py-1.5 font-medium text-slate-600 hover:bg-slate-50"
-            >
+            <Button size="sm" variant="secondary" onClick={onClose}>
               取消
-            </button>
-            <button
-              type="submit"
-              disabled={saving}
-              className="rounded-xl bg-slate-900 px-4 py-1.5 font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-            >
-              {saving ? '保存中...' : isEdit ? '保存字段配置' : '确认添加列'}
-            </button>
+            </Button>
+            <Button size="sm" type="submit" variant="primary" loading={saving}>
+              {isEdit ? '保存字段配置' : '确认添加列'}
+            </Button>
           </div>
         </div>
       </form>
-    </div>,
-    document.body
+    </Dialog>
   );
 };

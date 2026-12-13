@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import {
   BarChart3,
   Clock,
@@ -331,30 +332,17 @@ export const ReportsWorkbenchView: React.FC<WorkbenchViewProps> = ({ project }) 
                       理想剩余基线与实际剩余工作量对比
                     </p>
                   </div>
-                  <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-[11px]">
-                    <button
-                      type="button"
-                      onClick={() => setBurndownUnit('tasks')}
-                      className={`cursor-pointer rounded-md px-2 py-0.5 font-semibold ${
-                        burndownUnit === 'tasks'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
-                          : 'text-slate-500'
-                      }`}
-                    >
-                      按任务数
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setBurndownUnit('hours')}
-                      className={`cursor-pointer rounded-md px-2 py-0.5 font-semibold ${
-                        burndownUnit === 'hours'
-                          ? 'bg-white text-indigo-700 shadow-2xs'
-                          : 'text-slate-500'
-                      }`}
-                    >
-                      按工时
-                    </button>
-                  </div>
+                  <Segmented
+                    size="sm"
+                    ariaLabel="燃尽图维度切换"
+                    value={burndownUnit}
+                    onValueChange={(v) => setBurndownUnit(v as 'tasks' | 'hours')}
+                    options={[
+                      { value: 'tasks', label: '按任务数' },
+                      { value: 'hours', label: '按工时' },
+                    ]}
+                  />
+
                 </div>
                 <BurndownSvgChart points={report.burndown} unit={burndownUnit} />
               </div>

@@ -1,4 +1,5 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { DatePicker } from '@tokeny/ui';
 import { createPortal } from 'react-dom';
 import {
   ArrowDownAZ,
@@ -529,11 +530,12 @@ export const WBSColumnFilterPopover: React.FC<WBSColumnFilterPopoverProps> = ({
             <div className="space-y-1.5">
               <div>
                 <label className="mb-1 block text-[10px] font-semibold text-slate-500">起始日期（含）</label>
-                <input
-                  type="date"
-                  value={rule?.kind === 'date_range' ? rule.from ?? '' : ''}
-                  onChange={(e) => {
-                    const from = e.target.value || undefined;
+                <DatePicker
+                  size="sm"
+                  ariaLabel="起始日期"
+                  value={rule?.kind === 'date_range' ? rule.from ?? null : null}
+                  onChange={(iso) => {
+                    const from = iso || undefined;
                     const to = rule?.kind === 'date_range' ? rule.to : undefined;
                     const onlyLocked = rule?.kind === 'date_range' ? rule.onlyLocked : undefined;
                     onChange(
@@ -543,16 +545,16 @@ export const WBSColumnFilterPopover: React.FC<WBSColumnFilterPopoverProps> = ({
                         : { kind: 'date_range', from, to, onlyLocked }
                     );
                   }}
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs outline-none focus:border-blue-500"
                 />
               </div>
               <div>
                 <label className="mb-1 block text-[10px] font-semibold text-slate-500">截止日期（含）</label>
-                <input
-                  type="date"
-                  value={rule?.kind === 'date_range' ? rule.to ?? '' : ''}
-                  onChange={(e) => {
-                    const to = e.target.value || undefined;
+                <DatePicker
+                  size="sm"
+                  ariaLabel="截止日期"
+                  value={rule?.kind === 'date_range' ? rule.to ?? null : null}
+                  onChange={(iso) => {
+                    const to = iso || undefined;
                     const from = rule?.kind === 'date_range' ? rule.from : undefined;
                     const onlyLocked = rule?.kind === 'date_range' ? rule.onlyLocked : undefined;
                     onChange(
@@ -562,8 +564,8 @@ export const WBSColumnFilterPopover: React.FC<WBSColumnFilterPopoverProps> = ({
                         : { kind: 'date_range', from, to, onlyLocked }
                     );
                   }}
-                  className="w-full rounded-lg border border-slate-200 px-2.5 py-1.5 font-mono text-xs outline-none focus:border-blue-500"
                 />
+
               </div>
             </div>
           </div>

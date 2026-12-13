@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DatePicker } from '@tokeny/ui';
 import {
   ArrowDown,
   ArrowDownRight,
@@ -1567,30 +1568,21 @@ export const WBSTreeView: React.FC = () => {
           } ${isEditingThis ? 'bg-white ring-2 ring-inset ring-blue-500' : ''}`}
         >
           {isEditingThis ? (
-            <input
-              type="date"
-              autoFocus
-              value={editingCell.draft}
-              onClick={(ev) => ev.stopPropagation()}
-              onChange={(e) => {
-                const next = e.target.value;
-                setEditingCell((prev) => (prev ? { ...prev, draft: next } : null));
-              }}
-              onBlur={() => commitCellEdit(false)}
-              onKeyDown={(e) => {
-                e.stopPropagation();
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  commitCellEdit(false);
-                } else if (e.key === 'Escape') {
-                  e.preventDefault();
-                  cancelCellEditRef.current = true;
+            <div onClick={(ev) => ev.stopPropagation()} className="w-full">
+              <DatePicker
+                size="sm"
+                ariaLabel={def.title}
+                value={editingCell.draft || null}
+                onChange={(iso) => {
+                  const next = iso ?? '';
+                  setEditingCell((prev) => (prev ? { ...prev, draft: next } : null));
+                  void projectStore.updateTaskCustomField(task.id, def.id, next);
                   setEditingCell(null);
-                }
-              }}
-              className="w-full bg-transparent font-mono text-[11px] text-slate-900 outline-none"
-            />
+                }}
+              />
+            </div>
           ) : rawVal ? (
+
             <span className="text-slate-700">{rawVal}</span>
           ) : (
             <span className="text-slate-300">{canWrite ? '选择日期' : '—'}</span>

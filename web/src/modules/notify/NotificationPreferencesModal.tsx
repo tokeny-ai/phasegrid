@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { createPortal } from 'react-dom';
-import { Bell, Check, Loader2, Mail, Moon, Settings2, X } from 'lucide-react';
+import { Bell, Check, Loader2, Mail, Moon, Settings2 } from 'lucide-react';
+import { Button, Checkbox, Dialog, Switch } from '@tokeny/ui';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import { SelectDropdown } from '../../shared/SelectDropdown';
 import { fetchNotificationPrefs, saveNotificationPrefs } from './api';
@@ -103,44 +103,52 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
 
   const wraparound = dndEnabled && isDndWraparound(dndStartMin, dndEndMin);
 
-  const modalContent = (
-    <div
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-[110] flex items-center justify-center p-4"
-    >
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="消息通知偏好设置"
-        data-testid="notify-prefs-modal"
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[85vh] w-full max-w-xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-slate-200 bg-slate-50/90 px-5 py-3.5">
-          <div className="flex items-center gap-2.5">
-            <span className="flex h-7 w-7 items-center justify-center rounded-lg bg-indigo-600 text-white">
-              <Settings2 className="h-4 w-4" />
-            </span>
-            <div>
-              <h2 className="text-sm font-bold text-slate-900">消息通知偏好设置</h2>
-              <p className="text-[11px] text-slate-500">
-                按事件类型自定义接收开关，并配置个人免打扰时段
-              </p>
-            </div>
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="lg"
+      testId="notify-prefs-modal"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Settings2 className="h-4 w-4 text-brand" />
+          <span>消息通知偏好设置</span>
+        </span>
+      }
+      description="按事件类型自定义接收开关，并配置个人免打扰时段"
+      footer={
+        <div className="flex w-full items-center justify-between gap-2">
+          <div className="text-[11px] text-fg-muted">
+            {savedTip ? (
+              <span className="inline-flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
+                <Check className="h-3.5 w-3.5" />
+                偏好设置已保存
+              </span>
+            ) : (
+              <span>同一任务 5 分钟内的连续通知将自动合并防刷屏</span>
+            )}
           </div>
-          <button
-            type="button"
-            aria-label="关闭"
-            onClick={onClose}
-            className="tk-icon-btn"
-          >
-            <X size={16} />
-          </button>
+          <div className="flex items-center gap-2">
+            <Button size="sm" variant="secondary" onClick={onClose}>
+              关闭
+            </Button>
+            <Button
+              size="sm"
+              variant="primary"
+              loading={saving}
+              disabled={loading || saving}
+              data-testid="notify-prefs-save-btn"
+              onClick={() => void handleSave()}
+            >
+              保存设置
+            </Button>
+          </div>
         </div>
-
-        {/* Body */}
-        <div className="min-h-0 flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+      }
+    >
+        <div className="space-y-4 text-xs">
           {error && (
             <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-red-700">
               {error}
@@ -161,26 +169,16 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
                   </div>
                 </div>
               </div>
-              <button
-                type="button"
-                role="switch"
-                aria-checked={dndEnabled}
-                aria-label="启用免打扰时段"
-                data-testid="notify-dnd-toggle"
-                onClick={() => {
+              <Switch
+                size="sm"
+                checked={dndEnabled}
+                ariaLabel="启用免打扰时段"
+                testId="notify-dnd-toggle"
+                onChange={(next) => {
                   setSavedTip(false);
-                  setDndEnabled((v) => !v);
+                  setDndEnabled(next);
                 }}
-                className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                  dndEnabled ? 'bg-indigo-600' : 'bg-slate-300'
-                }`}
-              >
-                <span
-                  className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform ${
-                    dndEnabled ? 'translate-x-4.5' : 'translate-x-0.5'
-                  }`}
-                />
-              </button>
+              />
             </div>
 
             {dndEnabled && (
@@ -273,23 +271,21 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
                         <span className="truncate font-medium text-slate-800">{rule.label}</span>
                       </div>
                       <div className="flex justify-center">
-                        <input
-                          type="checkbox"
+                        <Checkbox
+                          size="sm"
                           checked={rule.inApp}
                           onChange={() => toggleRule(rule.eventType, 'inApp')}
-                          aria-label={`${rule.label} 站内通知`}
-                          className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-indigo-600"
+                          ariaLabel={`${rule.label} 站内通知`}
                         />
                       </div>
                       {smtpEnabled && (
                         <div className="flex justify-center">
-                          <input
-                            type="checkbox"
+                          <Checkbox
+                            size="sm"
                             checked={rule.email}
                             onChange={() => toggleRule(rule.eventType, 'email')}
-                            aria-label={`${rule.label} 邮件通知`}
-                            data-testid={`notify-email-toggle-${rule.eventType}`}
-                            className="h-4 w-4 cursor-pointer rounded border-slate-300 accent-indigo-600"
+                            ariaLabel={`${rule.label} 邮件通知`}
+                            testId={`notify-email-toggle-${rule.eventType}`}
                           />
                         </div>
                       )}
@@ -301,44 +297,7 @@ export const NotificationPreferencesModal: React.FC<NotificationPreferencesModal
           )}
         </div>
 
-        {/* Footer */}
-        <div className="flex shrink-0 items-center justify-between border-t border-slate-200 bg-slate-50/80 px-5 py-3">
-          <div className="text-[11px] text-slate-500">
-            {savedTip ? (
-              <span className="inline-flex items-center gap-1 font-medium text-emerald-700">
-                <Check className="h-3.5 w-3.5" />
-                偏好设置已保存
-              </span>
-            ) : (
-              <span>同一任务 5 分钟内的连续通知将自动合并防刷屏</span>
-            )}
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={onClose}
-              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
-            >
-              关闭
-            </button>
-            <button
-              type="button"
-              disabled={loading || saving}
-              onClick={() => void handleSave()}
-              data-testid="notify-prefs-save-btn"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-indigo-600 px-3.5 py-1.5 text-xs font-semibold text-white shadow-xs hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-              <span>保存设置</span>
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    </Dialog>
   );
-
-  if (typeof document === 'undefined') {
-    return modalContent;
-  }
-  return createPortal(modalContent, document.body);
 };
+

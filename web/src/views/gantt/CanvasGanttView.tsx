@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import {
   Calendar,
   CalendarPlus,
@@ -1007,24 +1008,19 @@ export const CanvasGanttView: React.FC<CanvasGanttViewProps> = ({
             </button>
           )}
 
-          {/* 4-Scale Zoom Pill Bar */}
-          <div className="inline-flex items-center rounded-md border border-slate-200 bg-white p-0.5">
-            {ZOOM_OPTIONS.map((z) => (
-              <button
-                key={z.value}
-                type="button"
-                onClick={() => projectStore.setZoomScale(z.value, true)}
-                title={`${z.label}视图 (Ctrl+滚轮可继续无级放大)`}
-                className={`cursor-pointer rounded px-2.5 py-0.5 text-xs font-medium transition ${
-                  zoomScale === z.value
-                    ? 'bg-indigo-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:text-slate-900'
-                }`}
-              >
-                {z.label}
-              </button>
-            ))}
-          </div>
+          {/* 4-Scale Zoom Segmented */}
+          <Segmented
+            size="sm"
+            ariaLabel="甘特图时间刻度切换"
+            value={zoomScale}
+            onValueChange={(v) => projectStore.setZoomScale(v as ZoomScale, true)}
+            options={ZOOM_OPTIONS.map((z) => ({
+              value: z.value,
+              label: z.label,
+              title: `${z.label}视图 (Ctrl+滚轮可继续无级放大)`,
+            }))}
+          />
+
 
           {/* Continuous Horizontal Zoom Stepper */}
           <div className="inline-flex items-center rounded-md border border-slate-200 bg-white">

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import { BarChart3, CheckSquare, Clock, WifiOff } from 'lucide-react';
 import type { WorkspaceSidebarPageProps } from '../registry';
 import { projectStore, useProjectStore } from '../../store/projectStore';
@@ -112,33 +113,20 @@ export const TimesheetWorkspacePage: React.FC<WorkspaceSidebarPageProps> = ({ wo
           </p>
         </div>
 
-        <div
-          role="tablist"
-          aria-label="工时功能标签"
-          className="inline-flex items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-testid={`timesheet-tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-all ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          size="sm"
+          ariaLabel="工时功能标签"
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as TimesheetTabId)}
+
+          options={tabs.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+            icon: tab.icon,
+            testId: `timesheet-tab-${tab.id}`,
+          }))}
+        />
+
       </div>
 
       {activeTab === 'weekly' && (

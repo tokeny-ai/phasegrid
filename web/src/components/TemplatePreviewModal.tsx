@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowRight, Loader2, X } from 'lucide-react';
+import { Badge, Button, Dialog } from '@tokeny/ui';
+import { ArrowRight } from 'lucide-react';
 import { useEscapeLayer } from '../shared/escapeStack';
 import type { IndustryTemplateMeta } from '../store/templates';
 
@@ -106,40 +107,38 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
   if (!template) return null;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={`样板结构预览：${template.name}`}
-      onClick={onClose}
-      className="tk-modal-backdrop fixed inset-0 z-50 flex items-center justify-center p-4"
-    >
-      <div
-        onClick={(e) => e.stopPropagation()}
-        className="flex max-h-[84vh] w-full max-w-2xl flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl"
-      >
-        <div className="flex items-center justify-between border-b border-slate-200 bg-white px-5 py-3.5">
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h3 className="text-sm font-bold text-slate-900 sm:text-base">{template.name}</h3>
-              <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-semibold text-indigo-700">
-                {template.category}
-              </span>
-              <span className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600">
-                {template.calendarLabel}
-              </span>
-            </div>
-            <p className="mt-0.5 text-xs text-slate-500">{template.summary}</p>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            className="cursor-pointer rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
+    <Dialog
+      open={Boolean(template)}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      size="lg"
+      title={
+        <div className="flex flex-wrap items-center gap-2">
+          <span>{template.name}</span>
+          <Badge tone="brand" size="sm">{template.category}</Badge>
+          <Badge tone="neutral" size="sm">{template.calendarLabel}</Badge>
         </div>
-
-        <div className="flex-1 space-y-4 overflow-y-auto p-5 text-xs">
+      }
+      description={template.summary}
+      footer={
+        <>
+          <Button size="sm" variant="secondary" onClick={onClose}>
+            关闭
+          </Button>
+          <Button
+            size="sm"
+            variant="primary"
+            loading={busy}
+            onClick={() => onUseTemplate(template)}
+          >
+            <span>基于此样板创建项目</span>
+            <ArrowRight className="h-3.5 w-3.5" />
+          </Button>
+        </>
+      }
+    >
+      <div className="space-y-4 text-xs">
           <div>
             <div className="mb-2 font-bold text-slate-700">
               关键阶段里程碑 ({template.milestoneNames.length})
@@ -192,28 +191,9 @@ export const TemplatePreviewModal: React.FC<TemplatePreviewModalProps> = ({
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3">
-          <button
-            type="button"
-            onClick={onClose}
-            className="h-8.5 cursor-pointer rounded-lg px-3.5 text-xs font-medium text-slate-600 hover:bg-slate-200/70"
-          >
-            关闭
-          </button>
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onUseTemplate(template)}
-            className="inline-flex h-8.5 cursor-pointer items-center gap-1.5 rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white shadow-2xs transition-colors hover:bg-indigo-500 disabled:opacity-60"
-          >
-            {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            <span>基于此样板创建项目</span>
-            <ArrowRight className="h-3.5 w-3.5" />
-          </button>
-        </div>
       </div>
-    </div>
+    </Dialog>
   );
+
+
 };

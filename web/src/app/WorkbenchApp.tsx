@@ -26,7 +26,12 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import { useWindowSizeClass } from '@tokeny/ui';
+import {
+  DropdownMenu,
+  Segmented,
+  useWindowSizeClass,
+  type DropdownMenuItem,
+} from '@tokeny/ui';
 import {
   PhaseGridThemeToggle,
   TokenyAppSwitcher,
@@ -153,8 +158,6 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
   const [portalModalOpen, setPortalModalOpen] = useState(false);
   const [mcpModalOpen, setMcpModalOpen] = useState(false);
   const [cmdPaletteOpen, setCmdPaletteOpen] = useState(false);
-  const [toolsMenuOpen, setToolsMenuOpen] = useState(false);
-  const [exportMenuOpen, setExportMenuOpen] = useState(false);
   const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
   const [copilotStreaming, setCopilotStreaming] = useState(false);
   const [copilotDocked, setCopilotDocked] = useState(false);
@@ -170,8 +173,6 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
   }, [projectMeta.name]);
 
   useEscapeLayer(isEditingTitle, cancelTitleEdit, 70);
-  useEscapeLayer(toolsMenuOpen, () => setToolsMenuOpen(false), 30);
-  useEscapeLayer(exportMenuOpen, () => setExportMenuOpen(false), 30);
   useEscapeLayer(mobileSidebarOpen, () => setMobileSidebarOpen(false), 40);
 
   useEffect(() => {
@@ -354,22 +355,6 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [cmdPaletteOpen, navigateProjectView]);
 
-  // Close dropdown menus on outside click, mousedown, or contextmenu
-  useEffect(() => {
-    if (!toolsMenuOpen && !exportMenuOpen) return;
-    const close = () => {
-      setToolsMenuOpen(false);
-      setExportMenuOpen(false);
-    };
-    window.addEventListener('click', close);
-    window.addEventListener('mousedown', close);
-    window.addEventListener('contextmenu', close);
-    return () => {
-      window.removeEventListener('click', close);
-      window.removeEventListener('mousedown', close);
-      window.removeEventListener('contextmenu', close);
-    };
-  }, [toolsMenuOpen, exportMenuOpen]);
 
   // A floating copilot overlays the stage, so only a docked one takes room from the plan views.
   const rightDrawerOpen = taskDrawerOpen || (aiDrawerOpen && copilotDocked);
@@ -385,9 +370,149 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
     layoutKind: 'gantt' | 'weekly_report',
     paper: 'a3_landscape' | 'a4_landscape'
   ) => {
-    setExportMenuOpen(false);
     projectStore.exportProjectPdf(layoutKind, paper);
   };
+
+  const toolsMenuItems: DropdownMenuItem[] = useMemo(() => {
+    const items: DropdownMenuItem[] = [
+      {
+        id: 'highlight-critical',
+        label: '关键路径聚光灯',
+        description: highlightCriticalOnly ? '已开启' : '关闭',
+        icon: <Flame className="h-3.5 w-3.5 text-red-600" />,
+        checked: highlightCriticalOnly,
+        onSelect: () => projectStore.toggleHighlightCritical(),
+      },
+      {
+        id: 'baseline-ghost',
+        label: '显示基线对比条',
+        description: showBaselineGhost ? '已开启' : '关闭',
+        icon: <Ghost className="h-3.5 w-3.5 text-indigo-600" />,
+        checked: showBaselineGhost,
+        onSelect: () => projectStore.toggleBaselineGhost(),
+      },
+      ...baselines.map((b) => ({
+        id: `baseline-${b.id}`,
+        label: b.name,
+        shortcut: `Rev.${b.capturedRev}`,
+        checked: b.id === projectMeta.activeBaselineId,
+        onSelect: () => projectStore.setActiveBaselineId(b.id),
+      })),
+    ];
+    if (canWrite) {
+      items.push({
+        id: 'capture-baseline',
+        label: '保存当前计划为新基线',
+        icon: <Camera className="h-3.5 w-3.5 text-indigo-600" />,
+        onSelect: () => void projectStore.captureNewBaseline(),
+      });
+    }
+    items.push({
+      id: 'risk-diagnose',
+      label: '排期健康度诊断',
+      shortcut: `${riskReport.healthScore} 分`,
+      icon: <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />,
+      onSelect: () => setRiskModalOpen(true),
+    });
+    let collabFirst = true;
+    if (canManageProject) {
+      items.push({
+        id: 'client-portal',
+        label: '甲方只读进度门户',
+        icon: <Share2 className="h-3.5 w-3.5 text-indigo-600" />,
+        dividerBefore: collabFirst,
+        onSelect: () => setPortalModalOpen(true),
+      });
+      collabFirst = false;
+    }
+    items.push(
+      {
+        id: 'mcp-tools',
+        label: '开放 MCP 工具接入',
+        icon: <Terminal className="h-3.5 w-3.5 text-violet-600" />,
+        dividerBefore: collabFirst,
+        onSelect: () => setMcpModalOpen(true),
+      },
+      {
+        id: 'space-members',
+        label: '空间成员与权限管理',
+        icon: <Users className="h-3.5 w-3.5 text-fg-muted" />,
+        onSelect: () => setSettingsModalState({ open: true, tab: 'team' }),
+      },
+      {
+        id: 'project-settings',
+        label: '项目信息与状态设置',
+        icon: <Settings className="h-3.5 w-3.5 text-fg-muted" />,
+        onSelect: () => setSettingsModalState({ open: true, tab: 'project' }),
+      },
+    );
+    if (hasModuleSettings) {
+      items.push({
+        id: 'module-settings',
+        label: '项目扩展设置',
+        icon: <SlidersHorizontal className="h-3.5 w-3.5 text-fg-muted" />,
+        testId: 'header-module-settings-btn',
+        onSelect: () => setModuleSettingsOpen(true),
+      });
+    }
+    items.push({
+      id: 'command-palette',
+      label: '全局命令面板',
+      shortcut: 'Ctrl+K',
+      icon: <Command className="h-3.5 w-3.5 text-fg-muted" />,
+      dividerBefore: true,
+      onSelect: () => setCmdPaletteOpen(true),
+    });
+    return items;
+  }, [
+    highlightCriticalOnly,
+    showBaselineGhost,
+    baselines,
+    projectMeta.activeBaselineId,
+    canWrite,
+    riskReport.healthScore,
+    canManageProject,
+    hasModuleSettings,
+  ]);
+
+  const exportMenuItems: DropdownMenuItem[] = useMemo(() => {
+    const items: DropdownMenuItem[] = [
+      {
+        id: 'pdf-gantt-a3',
+        label: '导出 A3 横向甘特长卷 PDF',
+        icon: <FileText className="h-3.5 w-3.5 text-red-600" />,
+        onSelect: () => handleVectorPdfExport('gantt', 'a3_landscape'),
+      },
+      {
+        id: 'pdf-gantt-a4',
+        label: '导出 A4 横向甘特图 PDF',
+        icon: <FileText className="h-3.5 w-3.5 text-indigo-600" />,
+        onSelect: () => handleVectorPdfExport('gantt', 'a4_landscape'),
+      },
+      {
+        id: 'pdf-weekly',
+        label: '导出一页纸项目周报 PDF',
+        icon: <FileText className="h-3.5 w-3.5 text-violet-600" />,
+        onSelect: () => handleVectorPdfExport('weekly_report', 'a4_landscape'),
+      },
+      {
+        id: 'csv-export',
+        label: '导出 UTF-8 CSV 排期表',
+        icon: <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />,
+        dividerBefore: true,
+        onSelect: () => projectStore.exportProjectCsv(),
+      },
+    ];
+    if (canWrite) {
+      items.push({
+        id: 'csv-import',
+        label: '从 CSV 批量导入任务',
+        icon: <Upload className="h-3.5 w-3.5 text-fg-muted" />,
+        onSelect: () => csvFileInputRef.current?.click(),
+      });
+    }
+    return items;
+  }, [canWrite]);
 
   const handleToggleSidebar = () => {
     if (isMobileViewport) {
@@ -551,328 +676,59 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
             </button>
           </div>
 
-          <nav aria-label="项目视图切换" className="tk-seg-group max-w-[44vw] overflow-x-auto">
-            {viewTabs.map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                onClick={() => navigateProjectView(tab.id)}
-                className={`tk-seg-btn !px-2 xl:!px-2.5 ${activeView === tab.id ? 'active' : ''}`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </nav>
+          <div className="max-w-[44vw] overflow-x-auto">
+            <Segmented
+              size="sm"
+              ariaLabel="项目视图切换"
+              value={activeView}
+              onValueChange={(v) => navigateProjectView(v as ViewMode)}
+
+              options={viewTabs.map((tab) => ({
+                value: tab.id,
+                label: tab.label,
+              }))}
+            />
+          </div>
         </div>
 
         {/* Right Zone (1 → 5 strictly locked order: 工具 ▾ -> 导出 -> AI 助手 -> 竖线 -> 积分胶囊 + 用户胶囊) */}
         <div className="tk-editor-right">
-          {/* 1. 工具 ▾ Dropdown */}
-          <div
-            className="relative"
-            onClick={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-            onContextMenu={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              data-testid="header-collab-tools-btn"
-              onClick={() => {
-                setExportMenuOpen(false);
-                setToolsMenuOpen((v) => !v);
-              }}
-              className={`tk-btn-outline ${isCompactViewport ? '!w-8 !justify-center !px-0' : ''}`}
-            >
-              <SlidersHorizontal size={14} />
-              {!isCompactViewport && (
-                <>
-                  <span>工具</span>
-                  <ChevronDown size={13} />
-                </>
-              )}
-            </button>
-
-            {toolsMenuOpen && (
-              <div className="absolute right-0 z-50 mt-1.5 w-64 rounded-xl border border-slate-200 bg-white p-1.5 text-xs shadow-xl">
-                <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400">
-                  排期分析与基线对照
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    projectStore.toggleHighlightCritical();
-                    setToolsMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Flame className="h-3.5 w-3.5 text-red-600" />
-                    <span>关键路径聚光灯</span>
-                  </span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                      highlightCriticalOnly
-                        ? 'bg-red-100 text-red-700'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    {highlightCriticalOnly ? '已开启' : '关闭'}
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    projectStore.toggleBaselineGhost();
-                    setToolsMenuOpen(false);
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Ghost className="h-3.5 w-3.5 text-indigo-600" />
-                    <span>显示基线对比条</span>
-                  </span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-semibold ${
-                      showBaselineGhost
-                        ? 'bg-indigo-100 text-indigo-700'
-                        : 'bg-slate-100 text-slate-500'
-                    }`}
-                  >
-                    {showBaselineGhost ? '已开启' : '关闭'}
-                  </span>
-                </button>
-
-                {baselines.length > 0 && (
-                  <div className="my-1 space-y-0.5 rounded-lg bg-slate-50 p-1">
-                    {baselines.map((b) => (
-                      <button
-                        key={b.id}
-                        type="button"
-                        onClick={() => {
-                          projectStore.setActiveBaselineId(b.id);
-                          setToolsMenuOpen(false);
-                        }}
-                        className={`flex w-full cursor-pointer items-center justify-between rounded-md px-2 py-1 text-left text-[11px] ${
-                          b.id === projectMeta.activeBaselineId
-                            ? 'bg-indigo-50 font-semibold text-indigo-700'
-                            : 'text-slate-600 hover:bg-white'
-                        }`}
-                      >
-                        <span className="truncate">{b.name}</span>
-                        <span className="font-mono text-[10px] text-slate-400">
-                          Rev.{b.capturedRev}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+          {/* 1. 工具 ▾ DropdownMenu (Portal) */}
+          <DropdownMenu
+            align="end"
+            items={toolsMenuItems}
+            trigger={
+              <button
+                type="button"
+                data-testid="header-collab-tools-btn"
+                className={`tk-btn-outline ${isCompactViewport ? '!w-8 !justify-center !px-0' : ''}`}
+              >
+                <SlidersHorizontal size={14} />
+                {!isCompactViewport && (
+                  <>
+                    <span>工具</span>
+                    <ChevronDown size={13} />
+                  </>
                 )}
+              </button>
+            }
+          />
 
-                {canWrite && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      void projectStore.captureNewBaseline();
-                      setToolsMenuOpen(false);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    <Camera className="h-3.5 w-3.5 text-indigo-600" />
-                    <span>保存当前计划为新基线</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setToolsMenuOpen(false);
-                    setRiskModalOpen(true);
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <AlertTriangle className="h-3.5 w-3.5 text-amber-500" />
-                    <span>排期健康度诊断</span>
-                  </span>
-                  <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold tabular-nums ${
-                      riskReport.findings.length > 0
-                        ? 'bg-amber-100 text-amber-800'
-                        : 'bg-emerald-100 text-emerald-700'
-                    }`}
-                  >
-                    {riskReport.healthScore} 分
-                  </span>
-                </button>
-
-                <div className="my-1 border-t border-slate-100" />
-                <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400">
-                  协作门户与空间设置
-                </div>
-
-                {canManageProject && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setToolsMenuOpen(false);
-                      setPortalModalOpen(true);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                  >
-                    <Share2 className="h-3.5 w-3.5 text-indigo-600" />
-                    <span>甲方只读进度门户</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setToolsMenuOpen(false);
-                    setMcpModalOpen(true);
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-indigo-50 hover:text-indigo-700"
-                >
-                  <Terminal className="h-3.5 w-3.5 text-violet-600" />
-                  <span>开放 MCP 工具接入</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setToolsMenuOpen(false);
-                    setSettingsModalState({ open: true, tab: 'team' });
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <Users className="h-3.5 w-3.5 text-slate-500" />
-                  <span>空间成员与权限管理</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setToolsMenuOpen(false);
-                    setSettingsModalState({ open: true, tab: 'project' });
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <Settings className="h-3.5 w-3.5 text-slate-500" />
-                  <span>项目信息与状态设置</span>
-                </button>
-
-                {hasModuleSettings && (
-                  <button
-                    type="button"
-                    data-testid="header-module-settings-btn"
-                    onClick={() => {
-                      setToolsMenuOpen(false);
-                      setModuleSettingsOpen(true);
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                  >
-                    <SlidersHorizontal className="h-3.5 w-3.5 text-slate-500" />
-                    <span>项目扩展设置</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setToolsMenuOpen(false);
-                    setCmdPaletteOpen(true);
-                  }}
-                  className="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left font-medium text-slate-700 hover:bg-slate-100"
-                >
-                  <span className="inline-flex items-center gap-2">
-                    <Command className="h-3.5 w-3.5 text-slate-400" />
-                    <span>全局命令面板</span>
-                  </span>
-                  <span className="font-mono text-[10px] text-slate-400">Ctrl+K</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* 2. 导出 Button & Menu */}
-          <div
-            className="relative"
-            onClick={(e) => e.stopPropagation()}
-            onMouseDown={(e) => e.stopPropagation()}
-            onContextMenu={(e) => e.stopPropagation()}
-          >
-            <button
-              type="button"
-              data-testid="header-export-btn"
-              onClick={() => {
-                setToolsMenuOpen(false);
-                setExportMenuOpen((v) => !v);
-              }}
-              className={`tk-btn-outline ${isCompactViewport ? '!w-8 !justify-center !px-0' : ''}`}
-            >
-              <Download size={14} />
-              {!isCompactViewport && <span>导出</span>}
-            </button>
-
-            {exportMenuOpen && (
-              <div className="absolute right-0 z-50 mt-1.5 w-60 rounded-xl border border-slate-200 bg-white p-1.5 text-xs shadow-xl">
-                <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400">
-                  高清矢量 PDF 导出
-                </div>
-                <button
-                  type="button"
-                  onClick={() => handleVectorPdfExport('gantt', 'a3_landscape')}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-100"
-                >
-                  <FileText className="h-3.5 w-3.5 text-red-600" />
-                  <span>导出 A3 横向甘特长卷 PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleVectorPdfExport('gantt', 'a4_landscape')}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-100"
-                >
-                  <FileText className="h-3.5 w-3.5 text-indigo-600" />
-                  <span>导出 A4 横向甘特图 PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleVectorPdfExport('weekly_report', 'a4_landscape')}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-100"
-                >
-                  <FileText className="h-3.5 w-3.5 text-violet-600" />
-                  <span>导出一页纸项目周报 PDF</span>
-                </button>
-                <div className="my-1 border-t border-slate-100" />
-                <div className="px-2.5 py-1 text-[10px] font-bold text-slate-400">
-                  表格导入导出
-                </div>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setExportMenuOpen(false);
-                    projectStore.exportProjectCsv();
-                  }}
-                  className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-100"
-                >
-                  <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-600" />
-                  <span>导出 UTF-8 CSV 排期表</span>
-                </button>
-                {canWrite && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setExportMenuOpen(false);
-                      csvFileInputRef.current?.click();
-                    }}
-                    className="flex w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 py-1.5 text-left text-slate-700 hover:bg-slate-100"
-                  >
-                    <Upload className="h-3.5 w-3.5 text-slate-600" />
-                    <span>从 CSV 批量导入任务</span>
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          {/* 2. 导出 DropdownMenu (Portal) */}
+          <DropdownMenu
+            align="end"
+            items={exportMenuItems}
+            trigger={
+              <button
+                type="button"
+                data-testid="header-export-btn"
+                className={`tk-btn-outline ${isCompactViewport ? '!w-8 !justify-center !px-0' : ''}`}
+              >
+                <Download size={14} />
+                {!isCompactViewport && <span>导出</span>}
+              </button>
+            }
+          />
 
           {/* 3. Desktop/Tablet AI Assistant Trigger Button (mobile uses bottom-right circular FAB) */}
           {!isCompactViewport && (
@@ -933,20 +789,18 @@ export const WorkbenchApp: React.FC<WorkbenchAppProps> = ({
       <nav
         aria-label="移动端视图切换"
         data-testid="mobile-view-tabs"
-        className="flex shrink-0 items-center gap-1 overflow-x-auto border-b border-slate-200 bg-slate-50 px-2 py-1 md:hidden"
+        className="flex shrink-0 items-center overflow-x-auto border-b border-line bg-surface px-2 py-1.5 md:hidden"
       >
-        {viewTabs.map((tab) => (
-          <button
-            key={tab.id}
-            type="button"
-            onClick={() => navigateProjectView(tab.id)}
-            className={`tk-seg-btn shrink-0 justify-center whitespace-nowrap ${
-              activeView === tab.id ? 'active' : ''
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
+        <Segmented
+          size="sm"
+          ariaLabel="移动端视图切换"
+          value={activeView}
+          onValueChange={(v) => navigateProjectView(v as ViewMode)}
+          options={viewTabs.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+          }))}
+        />
       </nav>
 
       {/* Persistent Local Sandbox Mode Bar (P0-7) */}

@@ -1,4 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
+import { Checkbox } from '@tokeny/ui';
 import {
   ArrowLeft,
   ArrowRight,
@@ -855,15 +856,13 @@ export const SprintPlanningTab: React.FC<SprintPlanningTabProps> = ({
 
                       {isReopenConfirm && onReopenSprint && (
                         <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-indigo-200 bg-indigo-50/70 px-3 py-2 text-[11px]">
-                          <label className="inline-flex cursor-pointer items-center gap-1.5 font-medium text-indigo-900">
-                            <input
-                              type="checkbox"
-                              checked={restoreRollover}
-                              onChange={(e) => setRestoreRollover(e.target.checked)}
-                              className="h-3.5 w-3.5 rounded border-indigo-300 text-indigo-600"
-                            />
-                            <span>同时还原结项顺延任务</span>
-                          </label>
+                          <Checkbox
+                            size="sm"
+                            checked={restoreRollover}
+                            onChange={setRestoreRollover}
+                            label={<span className="text-[11px] font-medium text-indigo-900 dark:text-indigo-200">同时还原结项顺延任务</span>}
+                          />
+
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"

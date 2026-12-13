@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Forward, X, XCircle } from 'lucide-react';
+import { Button, Dialog } from '@tokeny/ui';
+import { AlertTriangle, CheckCircle2, Forward, XCircle } from 'lucide-react';
 import { SelectDropdown, type SelectOption } from '../../shared/SelectDropdown';
 import { useEscapeLayer } from '../../shared/escapeStack';
 import type { ApprovalAction, ApprovalRequestDTO, WorkspaceMemberOption } from './types';
@@ -67,36 +68,26 @@ export const DecideApprovalModal: React.FC<DecideApprovalModalProps> = ({
   };
 
   return (
-    <div
-      data-testid="decide-approval-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
+      size="sm"
+      tone={isReject ? 'danger' : 'default'}
+      testId="decide-approval-modal"
+      title={
+        <span className="inline-flex items-center gap-2">
+          {isReject ? (
+            <XCircle className="h-4 w-4 text-rose-600" />
+          ) : (
+            <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+          )}
+          <span>{isReject ? '驳回审批申请' : '同意审批申请'}</span>
+        </span>
+      }
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            {isReject ? (
-              <XCircle className="h-4 w-4 text-rose-600" />
-            ) : (
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-            )}
-            <h2 className="text-sm font-bold text-slate-900">
-              {isReject ? '驳回审批申请' : '同意审批申请'}
-            </h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭弹窗"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-3 p-5">
+      <form onSubmit={handleSubmit} className="space-y-3">
           <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
             <div className="font-semibold text-slate-900">{request.title}</div>
             <div className="mt-0.5 text-[11px] text-slate-500">
@@ -168,9 +159,8 @@ export const DecideApprovalModal: React.FC<DecideApprovalModalProps> = ({
               {submitting ? '提交中...' : isReject ? '确认驳回' : '确认同意'}
             </button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   );
 };
 
@@ -243,30 +233,21 @@ export const DelegateApprovalModal: React.FC<DelegateApprovalModalProps> = ({
   };
 
   return (
-    <div
-      data-testid="delegate-approval-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/45 p-4 backdrop-blur-[2px]"
-      onMouseDown={(e) => {
-        if (e.target === e.currentTarget) onClose();
+    <Dialog
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
       }}
+      size="sm"
+      testId="delegate-approval-modal"
+      title={
+        <span className="inline-flex items-center gap-2">
+          <Forward className="h-4 w-4 text-brand" />
+          <span>转交审批节点</span>
+        </span>
+      }
     >
-      <div className="w-full max-w-md overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between border-b border-slate-200 px-5 py-3.5">
-          <div className="flex items-center gap-2">
-            <Forward className="h-4 w-4 text-indigo-600" />
-            <h2 className="text-sm font-bold text-slate-900">转交审批节点</h2>
-          </div>
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="关闭弹窗"
-            className="cursor-pointer rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
-
-        <form onSubmit={handleSubmit} className="space-y-3 p-5">
+      <form onSubmit={handleSubmit} className="space-y-3">
           <div className="rounded-xl bg-slate-50 px-3 py-2 text-xs text-slate-700">
             <div className="font-semibold text-slate-900">{request.title}</div>
             <div className="mt-0.5 text-[11px] text-slate-500">
@@ -308,23 +289,15 @@ export const DelegateApprovalModal: React.FC<DelegateApprovalModalProps> = ({
           </div>
 
           <div className="flex items-center justify-end gap-2 pt-1">
-            <button
-              type="button"
-              onClick={onClose}
-              className="h-8 cursor-pointer rounded-lg border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-            >
+            <Button size="sm" variant="secondary" onClick={onClose}>
               取消
-            </button>
-            <button
-              type="submit"
-              disabled={submitting || !targetUserId}
-              className="h-8 cursor-pointer rounded-lg bg-indigo-600 px-4 text-xs font-semibold text-white hover:bg-indigo-700 disabled:opacity-50"
-            >
-              {submitting ? '转交中...' : '确认转交'}
-            </button>
+            </Button>
+            <Button size="sm" type="submit" variant="primary" loading={submitting} disabled={!targetUserId}>
+              确认转交
+            </Button>
           </div>
-        </form>
-      </div>
-    </div>
+      </form>
+    </Dialog>
   );
+
 };

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import {
   AlertTriangle,
   ArrowUpRight,
@@ -388,28 +389,26 @@ export const PortfolioBoardTab: React.FC<PortfolioBoardTabProps> = ({
             </button>
           )}
 
-          <div className="inline-flex items-center rounded-lg border border-slate-200 bg-slate-50 p-0.5">
-            <button
-              type="button"
-              onClick={() => setViewStyle('cards')}
-              aria-label="卡片视图"
-              className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md ${
-                viewStyle === 'cards' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-500'
-              }`}
-            >
-              <LayoutGrid className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewStyle('table')}
-              aria-label="表格视图"
-              className={`inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md ${
-                viewStyle === 'table' ? 'bg-white text-indigo-600 shadow-2xs' : 'text-slate-500'
-              }`}
-            >
-              <LayoutList className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <Segmented
+            size="sm"
+            ariaLabel="组合视图布局"
+            value={viewStyle}
+            onValueChange={(v) => setViewStyle(v as 'cards' | 'table')}
+            options={[
+              {
+                value: 'cards',
+                icon: <LayoutGrid className="h-3.5 w-3.5" />,
+                title: '卡片视图',
+                ariaLabel: '卡片视图',
+              },
+              {
+                value: 'table',
+                icon: <LayoutList className="h-3.5 w-3.5" />,
+                title: '表格视图',
+                ariaLabel: '表格视图',
+              },
+            ]}
+          />
 
           <button
             type="button"

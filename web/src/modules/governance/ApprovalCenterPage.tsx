@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Segmented } from '@tokeny/ui';
 import {
   AlertTriangle,
   CheckCircle2,
@@ -343,42 +344,21 @@ export const ApprovalCenterPage: React.FC<WorkspaceSidebarPageProps> = ({ worksp
 
       {/* Tabs & Filter */}
       <div className="flex flex-wrap items-center justify-between gap-2.5">
-        <div
-          role="tablist"
-          aria-label="审批中心标签"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 bg-white p-1 shadow-2xs"
-        >
-          {tabs.map((tab) => {
-            const active = activeTab === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                data-testid={`approval-tab-${tab.id}`}
-                onClick={() => setActiveTab(tab.id)}
-                className={`inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-all ${
-                  active
-                    ? 'bg-indigo-600 text-white shadow-2xs'
-                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
-                }`}
-              >
-                {tab.icon}
-                <span>{tab.label}</span>
-                {tab.badge !== undefined && (
-                  <span
-                    className={`rounded-full px-1.5 py-0.2 text-[10px] font-bold ${
-                      active ? 'bg-white/25 text-white' : 'bg-rose-100 text-rose-700'
-                    }`}
-                  >
-                    {tab.badge}
-                  </span>
-                )}
-              </button>
-            );
-          })}
-        </div>
+        <Segmented
+          size="sm"
+          ariaLabel="审批中心标签"
+          value={activeTab}
+          onValueChange={(v) => setActiveTab(v as ApprovalTabId)}
+
+          options={tabs.map((tab) => ({
+            value: tab.id,
+            label: tab.label,
+            icon: tab.icon,
+            badge: tab.badge,
+            testId: `approval-tab-${tab.id}`,
+          }))}
+        />
+
 
         {(activeTab === 'mine' || activeTab === 'all') && (
           <SelectDropdown
