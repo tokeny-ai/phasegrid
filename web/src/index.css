@@ -1,6 +1,7 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
 @import "@tokeny/ui/v4.css";
+@source "../node_modules/@tokeny/ui/src";
 @source "../node_modules/@tokeny/ui/dist";
 
 @layer base {

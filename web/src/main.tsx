@@ -12,7 +12,7 @@ import.meta.glob('./modules/*/register.{ts,tsx}', { eager: true });
 const RootApp: React.FC = () => {
   const { theme } = usePhaseGridTheme();
   return (
-    <ThemeProvider theme={theme} size="md">
+    <ThemeProvider theme={theme} size="md" syncDocument>
       <div className="phg-dark-scope h-full w-full">
         <App />
       </div>
