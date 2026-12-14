@@ -684,6 +684,9 @@ func (s *Service) AuthenticateHTTP(r *http.Request, isMCP bool) (reqctx.RequestC
 	}
 
 	if rawToken != "" {
+		if strings.HasPrefix(rawToken, "phg_oa_") {
+			return s.authenticateOAuthToken(r.Context(), rawToken, isMCP, reqID, clientIP)
+		}
 		if strings.HasPrefix(rawToken, "phg_key_") {
 			return s.authenticateAPIKey(r.Context(), rawToken, isMCP, reqID, clientIP)
 		}
@@ -809,6 +812,61 @@ func (s *Service) authenticateAPIKey(ctx context.Context, rawKey string, isMCP b
 		AllowedScopes:   effectiveScopes,
 		AllowedProjects: allowedProjects,
 		ClientIP:        clientIP,
+	}, nil
+}
+
+func (s *Service) authenticateOAuthToken(ctx context.Context, rawToken string, isMCP bool, reqID, clientIP string) (reqctx.RequestContext, error) {
+	sum := sha256.Sum256([]byte(rawToken))
+	hashHex := hex.EncodeToString(sum[:])
+
+	var tokID, tntID, wspID, userID, scopesRaw, userStatus, tenantStatus, wsRole string
+	var expiresAtMs int64
+	err := s.db.QueryRowContext(ctx, `
+		SELECT o.id, o.tenant_id, o.workspace_id, o.user_id, o.scopes, o.access_expires_at_ms,
+		       u.status, t.status, COALESCE(wm.role, '')
+		FROM phg_oauth_tokens o
+		JOIN phg_users u ON u.id = o.user_id AND u.tenant_id = o.tenant_id
+		JOIN phg_tenants t ON t.id = o.tenant_id
+		LEFT JOIN phg_workspace_members wm ON wm.workspace_id = o.workspace_id AND wm.user_id = o.user_id AND wm.tenant_id = o.tenant_id
+		WHERE o.access_token_hash = ? AND o.revoked_at_ms IS NULL`, hashHex).
+		Scan(&tokID, &tntID, &wspID, &userID, &scopesRaw, &expiresAtMs, &userStatus, &tenantStatus, &wsRole)
+	if err != nil {
+		return reqctx.RequestContext{}, errs.New("PHG_AUTH_UNAUTHORIZED", http.StatusUnauthorized, "OAUTH_TOKEN_INVALID", "OAuth 访问令牌无效或已撤销")
+	}
+	if tenantStatus != "active" {
+		return reqctx.RequestContext{}, errs.New("PHG_AUTH_TENANT_SUSPENDED", http.StatusForbidden, "TENANT_SUSPENDED", "当前企业租户已暂停或归档")
+	}
+	if userStatus != "active" || wsRole == "" {
+		return reqctx.RequestContext{}, errs.New("PHG_AUTH_UNAUTHORIZED", http.StatusUnauthorized, "MEMBER_REVOKED", "授权用户状态异常或已移出工作空间")
+	}
+	if expiresAtMs <= s.nowMs() {
+		return reqctx.RequestContext{}, errs.New("PHG_AUTH_TOKEN_EXPIRED", http.StatusUnauthorized, "OAUTH_TOKEN_EXPIRED", "OAuth 访问令牌已过期")
+	}
+	rolePerm := roleDefaultScopes[wsRole]
+	reqScopes := strings.Fields(scopesRaw)
+	effectiveScopes := make([]string, 0, len(reqScopes))
+	for _, sc := range reqScopes {
+		if slices.Contains(rolePerm, sc) {
+			effectiveScopes = append(effectiveScopes, sc)
+		}
+	}
+	pType := reqctx.PrincipalAPIKey
+	if isMCP {
+		pType = reqctx.PrincipalMCPAgent
+		if !slices.Contains(effectiveScopes, "mcp:invoke") {
+			return reqctx.RequestContext{}, errs.New("PHG_AUTH_FORBIDDEN", http.StatusForbidden, "MISSING_MCP_SCOPE", "该 OAuth 令牌未授予 mcp:invoke 权限")
+		}
+	}
+	return reqctx.RequestContext{
+		RequestID:      reqID,
+		TenantID:       tntID,
+		ActorID:        userID,
+		BoundWorkspace: wspID,
+		WorkspaceRole:  wsRole,
+		PrincipalType:  pType,
+		KeyID:          tokID,
+		AllowedScopes:  effectiveScopes,
+		ClientIP:       clientIP,
 	}, nil
 }
 

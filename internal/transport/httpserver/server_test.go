@@ -126,6 +126,7 @@ func newTestStack(t *testing.T, disableHostFonts bool) *testStack {
 		Portal:     portalSvc,
 		AI:         aiSvc,
 		Governance: govSvc,
+		DB:         dbBundle,
 	})
 	ts := httptest.NewServer(srv.Handler())
 

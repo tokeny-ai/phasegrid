@@ -24,6 +24,7 @@ import (
 	"github.com/tokeny-ai/phasegrid/internal/platform/db"
 	"github.com/tokeny-ai/phasegrid/internal/platform/errs"
 	"github.com/tokeny-ai/phasegrid/internal/platform/events"
+	"github.com/tokeny-ai/phasegrid/internal/platform/oauth21"
 	"github.com/tokeny-ai/phasegrid/internal/platform/reqctx"
 	"github.com/tokeny-ai/phasegrid/internal/service/ai"
 	"github.com/tokeny-ai/phasegrid/internal/service/auth"
@@ -54,6 +55,7 @@ type Deps struct {
 type Server struct {
 	deps   Deps
 	mux    *http.ServeMux
+	oauth      *oauth21.Server
 	bgOnce sync.Once
 }
 
@@ -64,6 +66,9 @@ func New(deps Deps) *Server {
 	}
 	if deps.AI != nil && deps.Collab != nil {
 		wireAIProposalUndoRecorder(deps.AI, deps.Collab)
+	}
+	if deps.DB != nil {
+		s.oauth = s.initOAuth21()
 	}
 	s.registerRoutes()
 	for _, register := range moduleRegistry {
@@ -303,19 +308,10 @@ func (s *Server) registerRoutes() {
 	s.mux.HandleFunc("POST /api/v1/projects/{projectId}/ai/proposals/{proposalId}/confirm", s.requireAuth("task:write", s.handleConfirmProposal))
 	s.mux.HandleFunc("POST /api/v1/projects/{projectId}/ai/proposals/{proposalId}/reject", s.requireAuth("task:write", s.handleRejectProposal))
 
-	s.mux.HandleFunc("/mcp", func(w http.ResponseWriter, r *http.Request) {
-		if r.Method == http.MethodGet {
-			w.Header().Set("Allow", "POST")
-			http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)
-			return
-		}
-		rc, err := s.deps.Auth.AuthenticateHTTP(r, true)
-		if err != nil {
-			errs.WriteError(w, r, err)
-			return
-		}
-		s.deps.AI.ServeMCPHTTP(w, r, rc)
-	})
+if s.oauth != nil {
+		s.registerOAuth21Routes()
+	}
+	s.mux.HandleFunc("/mcp", s.handleMCP)
 
 	// 8. Governance, Quota, Audit Chain & Hot Backup
 	s.mux.HandleFunc("GET /api/v1/governance/quota", s.requireAuth("", s.handleGetQuota))
