@@ -1930,6 +1930,7 @@ func (s *Service) dispatchMCPTool(ctx context.Context, rc reqctx.RequestContext,
 		query := `SELECT t.id, t.project_id, t.title, t.status, t.priority, t.start_slot, t.end_slot, t.duration_half_days, t.is_critical, t.progress_pct
 		          FROM phg_tasks t
 		          JOIN phg_projects p ON p.tenant_id = t.tenant_id AND p.id = t.project_id
+		          JOIN phg_workspaces w ON w.tenant_id = p.tenant_id AND w.id = p.workspace_id
 		          JOIN phg_workspace_members wm ON wm.tenant_id = p.tenant_id AND wm.workspace_id = p.workspace_id AND wm.user_id = ?
 		          WHERE t.tenant_id = ? AND p.status IN ('planning', 'active') AND t.is_summary = 0 AND t.status NOT IN ('done', 'cancelled')
 		            AND (wm.role IN ('owner', 'admin')
@@ -1939,7 +1940,8 @@ func (s *Service) dispatchMCPTool(ctx context.Context, rc reqctx.RequestContext,
 		            AND (t.assignee_id = ?
 		                 OR EXISTS (SELECT 1 FROM phg_task_members tm
 		                            WHERE tm.tenant_id = t.tenant_id AND tm.project_id = t.project_id AND tm.task_id = t.id
-		                              AND tm.user_id = ? AND tm.role = 'collaborator'))`
+		                              AND tm.user_id = ? AND tm.role = 'collaborator')
+		                 OR (w.slug = 'personal' AND COALESCE(t.assignee_id, '') = ''))`
 		qArgs := []any{rc.ActorID, rc.TenantID, rc.ActorID, rc.ActorID, rc.ActorID}
 		if rc.IsKeyOrAgent() && rc.BoundWorkspace != "" {
 			query += ` AND p.workspace_id = ?`
@@ -1965,7 +1967,7 @@ func (s *Service) dispatchMCPTool(ctx context.Context, rc reqctx.RequestContext,
 			return nil, 0, "PHG_PRJ_STORAGE_UNAVAILABLE", err.Error()
 		}
 		defer rows.Close()
-		var tasks []map[string]any
+		tasks := []map[string]any{}
 		for rows.Next() {
 			var idv, pjv, title, st, prio string
 			var ss, es, dur, crit, pct int
