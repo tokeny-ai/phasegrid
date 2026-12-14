@@ -93,3 +93,141 @@ func TestMCPMyActionableTasksHonoursPrivateProjectsAndOwnership(t *testing.T) {
 		t.Fatalf("project member tasks = %v", got)
 	}
 }
+
+func TestExpandedPhaseGridMCPToolsEndToEnd(t *testing.T) {
+	st := newAIStack(t, "")
+	ctx := context.Background()
+	if defs := mcpToolDefinitions(); len(defs) != 18 {
+		t.Fatalf("expected 18 PhaseGrid MCP tools, got %d", len(defs))
+	}
+	var wsID string
+	if err := st.db.QueryRowContext(ctx, `SELECT workspace_id FROM phg_projects WHERE id = ?`, st.projectID).Scan(&wsID); err != nil {
+		t.Fatal(err)
+	}
+	rc := st.rc
+	rc.BoundWorkspace = wsID
+	rc.WorkspaceRole = "owner"
+	rc.PrincipalType = reqctx.PrincipalAPIKey
+	rc.AllowedScopes = []string{"mcp:invoke", "project:read", "project:write", "task:read", "task:write", "timesheet:write"}
+
+	call := func(tool string, args map[string]any) any {
+		t.Helper()
+		raw, _ := json.Marshal(args)
+		res, _, code, msg := st.svc.dispatchMCPTool(ctx, rc, tool, raw)
+		if code != "" {
+			t.Fatalf("%s failed: %s %s", tool, code, msg)
+		}
+		return res
+	}
+
+	// 1. phasegrid_create_project
+	prjRes := call("phasegrid_create_project", map[string]any{
+		"name":             "MCP 扩展测试项目",
+		"code":             "MCPTEST",
+		"description":      "验证全工具闭环",
+		"startDate":        "2026-12-14",
+		"startImmediately": true,
+	}).(map[string]any)
+	prjDTO := prjRes["project"].(*project.ProjectDTO)
+	pid := prjDTO.ID
+
+	// 2. phasegrid_create_task (2 tasks)
+	t1 := call("phasegrid_create_task", map[string]any{
+		"projectId":        pid,
+		"title":            "接口契约设计",
+		"durationHalfDays": 2,
+		"priority":         "high",
+	}).(*project.MutationDelta)
+	t2 := call("phasegrid_create_task", map[string]any{
+		"projectId":        pid,
+		"title":            "后端服务实现",
+		"durationHalfDays": 4,
+		"priority":         "urgent",
+	}).(*project.MutationDelta)
+
+	// 3. phasegrid_reschedule_task
+	_ = call("phasegrid_reschedule_task", map[string]any{
+		"projectId":        pid,
+		"taskId":           t2.CreatedID,
+		"startSlot":        4,
+		"durationHalfDays": 6,
+		"priority":         "high",
+	})
+
+	// 4. phasegrid_link_dependency (create & delete)
+	depDelta := call("phasegrid_link_dependency", map[string]any{
+		"projectId":     pid,
+		"action":        "create",
+		"predecessorId": t1.CreatedID,
+		"successorId":   t2.CreatedID,
+		"type":          "FS",
+	}).(*project.MutationDelta)
+	if depDelta.CreatedID == "" {
+		t.Fatalf("expected dependency CreatedID")
+	}
+	_ = call("phasegrid_link_dependency", map[string]any{
+		"projectId":    pid,
+		"action":       "delete",
+		"dependencyId": depDelta.CreatedID,
+	})
+
+	// 5. phasegrid_manage_milestone (create -> list -> update -> delete)
+	msCreate := call("phasegrid_manage_milestone", map[string]any{
+		"projectId":  pid,
+		"action":     "create",
+		"name":       "M1 提测里程碑",
+		"targetSlot": 8,
+	}).(map[string]any)
+	msID := msCreate["milestone"].(*project.Milestone).ID
+	_ = call("phasegrid_manage_milestone", map[string]any{"projectId": pid, "action": "list"})
+	_ = call("phasegrid_manage_milestone", map[string]any{"projectId": pid, "action": "update", "milestoneId": msID, "name": "M1 提测冻结"})
+	_ = call("phasegrid_manage_milestone", map[string]any{"projectId": pid, "action": "delete", "milestoneId": msID})
+
+	// 6. phasegrid_manage_checklist (add -> toggle -> list -> delete)
+	chkAddRaw, _ := json.Marshal(call("phasegrid_manage_checklist", map[string]any{
+		"projectId": pid, "taskId": t1.CreatedID, "action": "add", "title": "补充 OpenAPI 规范",
+	}))
+	var chkAdd map[string]any
+	_ = json.Unmarshal(chkAddRaw, &chkAdd)
+	chkItemID := chkAdd["item"].(map[string]any)["id"].(string)
+	_ = call("phasegrid_manage_checklist", map[string]any{"projectId": pid, "taskId": t1.CreatedID, "action": "toggle", "itemId": chkItemID, "done": true})
+	_ = call("phasegrid_manage_checklist", map[string]any{"projectId": pid, "taskId": t1.CreatedID, "action": "list"})
+	_ = call("phasegrid_manage_checklist", map[string]any{"projectId": pid, "taskId": t1.CreatedID, "action": "delete", "itemId": chkItemID})
+
+	// 7. phasegrid_add_task_comment (add & list)
+	_ = call("phasegrid_add_task_comment", map[string]any{"projectId": pid, "taskId": t1.CreatedID, "action": "add", "content": "已完成字段评审"})
+	_ = call("phasegrid_add_task_comment", map[string]any{"projectId": pid, "taskId": t1.CreatedID, "action": "list"})
+
+	// 8. phasegrid_manage_raid (create -> list -> update -> delete)
+	raidCreateRaw, _ := json.Marshal(call("phasegrid_manage_raid", map[string]any{
+		"projectId": pid, "action": "create", "itemType": "risk", "title": "第三方联调延期风险", "severity": "high", "mitigation": "提前提供 Mock 服务",
+	}))
+	var raidCreate map[string]any
+	_ = json.Unmarshal(raidCreateRaw, &raidCreate)
+	raidID := raidCreate["item"].(map[string]any)["id"].(string)
+	_ = call("phasegrid_manage_raid", map[string]any{"projectId": pid, "action": "list"})
+	_ = call("phasegrid_manage_raid", map[string]any{"projectId": pid, "action": "update", "raidId": raidID, "status": "mitigating"})
+	_ = call("phasegrid_manage_raid", map[string]any{"projectId": pid, "action": "delete", "raidId": raidID})
+
+	// 9. phasegrid_get_workload_and_sprints
+	wsRes := call("phasegrid_get_workload_and_sprints", map[string]any{"projectId": pid}).(map[string]any)
+	if wsRes["workload"] == nil {
+		t.Fatalf("expected workload in result")
+	}
+
+	// 10. phasegrid_log_timesheet (log & week)
+	_ = call("phasegrid_log_timesheet", map[string]any{"projectId": pid, "taskId": t1.CreatedID, "hours": 2.5, "workDate": "2026-12-14", "note": "接口设计与联调"})
+	_ = call("phasegrid_log_timesheet", map[string]any{"projectId": pid, "action": "week", "workDate": "2026-12-14"})
+
+	// Security check: AllowedProjects whitelist blocks unauthorized project & project creation
+	restricted := rc
+	restricted.AllowedProjects = []string{st.projectID}
+	raw, _ := json.Marshal(map[string]any{"name": "Forbidden"})
+	if _, _, code, _ := st.svc.dispatchMCPTool(ctx, restricted, "phasegrid_create_project", raw); code == "" {
+		t.Fatalf("expected phasegrid_create_project blocked when AllowedProjects is restricted")
+	}
+	raw2, _ := json.Marshal(map[string]any{"projectId": pid, "action": "list"})
+	if _, _, code, _ := st.svc.dispatchMCPTool(ctx, restricted, "phasegrid_manage_raid", raw2); code == "" {
+		t.Fatalf("expected phasegrid_manage_raid blocked for non-whitelisted project")
+	}
+}

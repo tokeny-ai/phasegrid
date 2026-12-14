@@ -2056,12 +2056,15 @@ func (s *Service) dispatchMCPTool(ctx context.Context, rc reqctx.RequestContext,
 		return rep, 0, "", ""
 
 	default:
+		if handled, out, rpcCode, errCode, errMsg := s.executeExtraMCPTool(ctx, rc, toolName, args); handled {
+			return out, rpcCode, errCode, errMsg
+		}
 		return nil, -32601, "PHG_MCP_TOOL_NOT_FOUND", "Unknown MCP tool: " + toolName
 	}
 }
 
 func mcpToolDefinitions() []map[string]any {
-	return []map[string]any{
+	base := []map[string]any{
 		{"name": "phasegrid_list_projects", "description": "列举当前工作空间受权可见的排期项目列表", "inputSchema": map[string]any{"type": "object", "properties": map[string]any{"workspaceId": map[string]any{"type": "string"}, "status": map[string]any{"type": "string"}}}},
 		{"name": "phasegrid_get_project_snapshot", "description": "读取指定项目的完整紧凑排期快照（含WBS、依赖与关键路径）", "inputSchema": map[string]any{"type": "object", "required": []string{"projectId"}, "properties": map[string]any{"projectId": map[string]any{"type": "string"}}}},
 		{"name": "phasegrid_audit_schedule_risks", "description": "运行零Key 8维确定性关键路径与里程碑排期风险体检", "inputSchema": map[string]any{"type": "object", "required": []string{"projectId"}, "properties": map[string]any{"projectId": map[string]any{"type": "string"}}}},
@@ -2071,6 +2074,7 @@ func mcpToolDefinitions() []map[string]any {
 		{"name": "phasegrid_get_proposal_status", "description": "只读轮询指定AI排期提案是否已由人类在浏览器确认生效", "inputSchema": map[string]any{"type": "object", "required": []string{"projectId", "proposalId"}, "properties": map[string]any{"projectId": map[string]any{"type": "string"}, "proposalId": map[string]any{"type": "string"}}}},
 		{"name": "phasegrid_generate_weekly_report", "description": "生成内部详版或甲方物理脱敏版项目里程碑风险周报Markdown", "inputSchema": map[string]any{"type": "object", "required": []string{"projectId"}, "properties": map[string]any{"projectId": map[string]any{"type": "string"}, "audience": map[string]any{"type": "string"}}}},
 	}
+	return append(base, extraMCPToolDefinitions()...)
 }
 
 func parseAndValidateStrictPlan(raw []byte) (*strictPlanPayload, error) {

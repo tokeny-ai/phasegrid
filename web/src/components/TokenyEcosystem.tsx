@@ -1,6 +1,7 @@
 import React from 'react';
 import {
   AppSwitcher as UiTokenyAppSwitcher,
+  ConnectTokenyButton,
   CreditsPill,
   IconButton,
   TokenyLogoMark as UiTokenyLogoMark,
@@ -109,7 +110,7 @@ export const TokenyAppSwitcher: React.FC<{
 );
 
 /** Unified Credits Pill — delegated to @tokeny/ui */
-export const TokenyCreditsPill: React.FC<{ compact?: boolean }> = () => {
+export const TokenyCreditsPill: React.FC<{ compact?: boolean }> = ({ compact = false }) => {
   const authenticatedOnline = useProjectStore((s) => s.authenticatedOnline);
   const authConfig = useProjectStore((s) => s.authConfig);
   const aiQuota = useProjectStore((s) => s.aiQuota);
@@ -124,12 +125,21 @@ export const TokenyCreditsPill: React.FC<{ compact?: boolean }> = () => {
       : null;
 
   return (
-    <CreditsPill
-      testId="tokeny-credits-pill"
-      points={points}
-      pointsPerCredit={aiQuota?.pointsPerCredit || 100}
-      href={rechargeHref}
-    />
+    <span className="inline-flex items-center gap-2">
+      {authConfig.ssoEnabled && (
+        <ConnectTokenyButton
+          appId="phasegrid"
+          iconOnly={compact}
+          className="hidden lg:inline-flex"
+        />
+      )}
+      <CreditsPill
+        testId="tokeny-credits-pill"
+        points={points}
+        pointsPerCredit={aiQuota?.pointsPerCredit || 100}
+        href={rechargeHref}
+      />
+    </span>
   );
 };
 

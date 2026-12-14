@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Button, Checkbox, DatePicker, Dialog } from '@tokeny/ui';
+import { Button, Checkbox, ConnectTokenyButton, DatePicker, Dialog } from '@tokeny/ui';
 import {
   AlertTriangle,
   Check,
@@ -678,7 +678,8 @@ export const McpConnectModal: React.FC<{
       description="单项目专属权限隔离 · 所有 AI 排期建议均需您在网页端确认后生效"
     >
       <div className="space-y-4 text-xs">
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600">
+          <ConnectTokenyButton appId="phasegrid" variant="card" />
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-600 dark:border-slate-700 dark:bg-slate-800/60 dark:text-slate-300">
             点击下方按钮将生成一把仅限当前项目{' '}
             <code className="rounded bg-white px-1 font-mono text-slate-900">
               {projectMeta.code}

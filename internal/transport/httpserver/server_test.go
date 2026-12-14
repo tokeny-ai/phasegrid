@@ -127,6 +127,7 @@ func newTestStack(t *testing.T, disableHostFonts bool) *testStack {
 		AI:         aiSvc,
 		Governance: govSvc,
 		DB:         dbBundle,
+
 	})
 	ts := httptest.NewServer(srv.Handler())
 
@@ -656,8 +657,8 @@ func TestSecurityIsolationPortalAndAIMCPGovernance(t *testing.T) {
 		t.Fatalf("MCP tools/list invalid or leaked confirm tool: %s", string(rawToolsList))
 	}
 	toolsArr := toolsListRPC["result"].(map[string]any)["tools"].([]any)
-	if len(toolsArr) != 8 {
-		t.Fatalf("expected 8 MCP tools, got %d", len(toolsArr))
+	if len(toolsArr) != 18 {
+		t.Fatalf("expected 18 MCP tools, got %d", len(toolsArr))
 	}
 
 	// phasegrid_list_projects via MCP must ONLY return prjA1 (never prjA2!)
