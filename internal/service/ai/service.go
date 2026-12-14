@@ -1941,7 +1941,7 @@ func (s *Service) dispatchMCPTool(ctx context.Context, rc reqctx.RequestContext,
 		                 OR EXISTS (SELECT 1 FROM phg_task_members tm
 		                            WHERE tm.tenant_id = t.tenant_id AND tm.project_id = t.project_id AND tm.task_id = t.id
 		                              AND tm.user_id = ? AND tm.role = 'collaborator')
-		                 OR (w.slug = 'personal' AND COALESCE(t.assignee_id, '') = ''))`
+		                 OR (COALESCE(t.assignee_id, '') = '' AND (w.slug = 'personal' OR (w.is_default = 1 AND (SELECT COUNT(*) FROM phg_workspace_members wm2 WHERE wm2.tenant_id = w.tenant_id AND wm2.workspace_id = w.id) = 1))))`
 		qArgs := []any{rc.ActorID, rc.TenantID, rc.ActorID, rc.ActorID, rc.ActorID}
 		if rc.IsKeyOrAgent() && rc.BoundWorkspace != "" {
 			query += ` AND p.workspace_id = ?`
